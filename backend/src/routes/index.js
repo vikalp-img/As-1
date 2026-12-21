@@ -4,6 +4,8 @@ import HTTP_STATUS from '../constants/httpStatus.js';
 import { sendSuccess } from '../utils/response.js';
 import adminRoutes from './admin.routes.js';
 import authRoutes from './auth.routes.js';
+import categoryRoutes from './category.routes.js';
+import productRoutes from './product.routes.js';
 import userRoutes from './user.routes.js';
 
 const router = Router();
@@ -26,6 +28,8 @@ router.get('/health', (_req, res) => {
 
 router.use('/auth', authRoutes);
 router.use('/users', userRoutes);
+router.use('/categories', categoryRoutes);
+router.use('/products', productRoutes);
 router.use('/admin', adminRoutes);
 
 export default router;
