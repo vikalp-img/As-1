@@ -11,6 +11,8 @@ const ProductListPage = lazy(() => import('@/features/products/pages/ProductList
 const ProductDetailPage = lazy(() => import('@/features/products/pages/ProductDetailPage'));
 const CartPage = lazy(() => import('@/features/cart/pages/CartPage'));
 const CheckoutPage = lazy(() => import('@/features/checkout/pages/CheckoutPage'));
+const OrderPaymentPage = lazy(() => import('@/features/checkout/pages/OrderPaymentPage'));
+const OrderResultPage = lazy(() => import('@/features/checkout/pages/OrderResultPage'));
 const OrdersPage = lazy(() => import('@/features/orders/pages/OrdersPage'));
 const OrderDetailPage = lazy(() => import('@/features/orders/pages/OrderDetailPage'));
 const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'));
@@ -46,7 +48,9 @@ export const router = createBrowserRouter([
           { path: 'profile', element: withSuspense(ProfilePage) },
           { path: 'checkout', element: withSuspense(CheckoutPage) },
           { path: 'orders', element: withSuspense(OrdersPage) },
-          { path: 'orders/:id', element: withSuspense(OrderDetailPage) }
+          { path: 'orders/:id', element: withSuspense(OrderDetailPage) },
+          { path: 'orders/:id/pay', element: withSuspense(OrderPaymentPage) },
+          { path: 'orders/:id/result', element: withSuspense(OrderResultPage) }
         ]
       },
       {

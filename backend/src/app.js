@@ -11,6 +11,7 @@ import morgan from 'morgan';
 import env from './config/env.js';
 import logger from './config/logger.js';
 import HTTP_STATUS from './constants/httpStatus.js';
+import * as paymentController from './controllers/payment.controller.js';
 import errorHandler from './middlewares/errorHandler.js';
 import notFound from './middlewares/notFound.js';
 import { globalRateLimiter } from './middlewares/rateLimit.js';
@@ -45,7 +46,12 @@ app.use(globalRateLimiter);
 app.use(compression());
 app.use(cookieParser());
 
-// Stripe webhook route will be mounted with express.raw BEFORE express.json in Phase 6
+// Stripe webhook requires the raw request body for signature verification — mount BEFORE express.json()
+app.post(
+  `${env.API_PREFIX}/payments/webhook`,
+  express.raw({ type: 'application/json' }),
+  paymentController.handleWebhook
+);
 
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
