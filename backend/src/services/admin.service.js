@@ -1,4 +1,5 @@
 import { ORDER_STATUS } from '../constants/orderStatus.js';
+import { ROLES } from '../constants/roles.js';
 import { Order, Product, User } from '../models/index.js';
 
 const REVENUE_STATUSES = [ORDER_STATUS.PAID, ORDER_STATUS.SHIPPED, ORDER_STATUS.DELIVERED];
@@ -31,7 +32,7 @@ export const getDashboardStats = async () => {
     ]),
     Order.countDocuments({ createdAt: { $gte: startOfToday } }),
     Order.countDocuments(),
-    User.countDocuments({ isActive: true }),
+    User.countDocuments({ isActive: true, role: ROLES.CUSTOMER }),
     Order.aggregate([
       { $match: { status: { $in: REVENUE_STATUSES } } },
       { $unwind: '$items' },

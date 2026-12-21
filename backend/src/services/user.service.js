@@ -58,10 +58,11 @@ export const changePassword = async (userId, { currentPassword, newPassword }) =
   await user.save();
 };
 
-export const listUsers = async (query) => {
+export const listUsers = async (query, { excludeUserId = null } = {}) => {
   const { page, limit, skip } = parsePagination(query, { defaultLimit: 20 });
   const filter = {};
 
+  if (excludeUserId) filter._id = { $ne: excludeUserId };
   if (query.isActive === 'true') filter.isActive = true;
   if (query.isActive === 'false') filter.isActive = false;
 
