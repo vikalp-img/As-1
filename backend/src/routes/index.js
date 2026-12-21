@@ -9,6 +9,7 @@ import categoryRoutes from './category.routes.js';
 import orderRoutes from './order.routes.js';
 import paymentRoutes from './payment.routes.js';
 import productRoutes from './product.routes.js';
+import reviewRoutes from './review.routes.js';
 import userRoutes from './user.routes.js';
 
 const router = Router();
@@ -36,6 +37,7 @@ router.use('/products', productRoutes);
 router.use('/cart', cartRoutes);
 router.use('/orders', orderRoutes);
 router.use('/payments', paymentRoutes);
+router.use('/reviews', reviewRoutes);
 router.use('/admin', adminRoutes);
 
 export default router;
