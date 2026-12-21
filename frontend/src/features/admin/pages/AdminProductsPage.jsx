@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -233,12 +234,19 @@ function ProductModal({ product, categories, onClose, onSaved }) {
 
 export default function AdminProductsPage() {
   const queryClient = useQueryClient();
+  const [searchParams] = useSearchParams();
+  const urlSearch = searchParams.get('search') || '';
   const categoriesQuery = useCategories();
   const [page, setPage] = useState(1);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(urlSearch);
   const [lowStockOnly, setLowStockOnly] = useState(false);
   const [modalProduct, setModalProduct] = useState(undefined); // undefined=closed, null=create, object=edit
   const [stockDrafts, setStockDrafts] = useState({});
+
+  useEffect(() => {
+    setSearch(urlSearch);
+    setPage(1);
+  }, [urlSearch]);
 
   const productsQuery = useQuery({
     queryKey: ['admin', 'products', { page, search, lowStockOnly }],

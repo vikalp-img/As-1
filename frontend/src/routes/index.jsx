@@ -23,6 +23,7 @@ const ProfilePage = lazy(() => import('@/features/auth/pages/ProfilePage'));
 const AdminDashboardPage = lazy(() => import('@/features/admin/pages/AdminDashboardPage'));
 const AdminOrdersPage = lazy(() => import('@/features/admin/pages/AdminOrdersPage'));
 const AdminProductsPage = lazy(() => import('@/features/admin/pages/AdminProductsPage'));
+const AdminReviewsPage = lazy(() => import('@/features/admin/pages/AdminReviewsPage'));
 const AdminUsersPage = lazy(() => import('@/features/admin/pages/AdminUsersPage'));
 
 const withSuspense = (Component) => (
@@ -49,6 +50,7 @@ export const router = createBrowserRouter([
           { index: true, element: withSuspense(AdminDashboardPage) },
           { path: 'orders', element: withSuspense(AdminOrdersPage) },
           { path: 'products', element: withSuspense(AdminProductsPage) },
+          { path: 'reviews', element: withSuspense(AdminReviewsPage) },
           { path: 'users', element: withSuspense(AdminUsersPage) },
           { path: 'profile', element: withSuspense(ProfilePage) }
         ]

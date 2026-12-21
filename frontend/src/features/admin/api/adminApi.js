@@ -49,5 +49,13 @@ export const adminApi = {
   updateUserStatus: async ({ id, isActive }) => {
     const { data } = await apiClient.patch(`/admin/users/${id}/status`, { isActive });
     return data.data;
+  },
+  listReviews: async (params = {}) => {
+    const { data } = await apiClient.get('/admin/reviews', { params: cleanParams(params) });
+    return { items: data.data, meta: data.meta };
+  },
+  deleteReview: async (id) => {
+    const { data } = await apiClient.delete(`/reviews/${id}`);
+    return data;
   }
 };
