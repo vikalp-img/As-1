@@ -18,6 +18,6 @@ export const ADMIN_ORDER_TRANSITIONS = Object.freeze({
   [ORDER_STATUS.SHIPPED]: [ORDER_STATUS.DELIVERED]
 });
 
-// Flat shipping rule in integer cents ($9.99, free at $100+)
-export const SHIPPING_FEE_CENTS = 999;
-export const FREE_SHIPPING_THRESHOLD_CENTS = 10000;
+// Flat shipping rule in integer paise (₹99, free at ₹999+)
+export const SHIPPING_FEE_CENTS = 9900;
+export const FREE_SHIPPING_THRESHOLD_CENTS = 99900;

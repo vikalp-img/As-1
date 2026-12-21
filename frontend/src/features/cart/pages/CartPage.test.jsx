@@ -13,7 +13,7 @@ const sampleProduct = {
   _id: '660000000000000000000001',
   name: 'Test Wireless Headphones',
   slug: 'test-wireless-headphones',
-  price: 5000, // $50.00
+  price: 50000, // ₹500 in integer paise
   stock: 2,
   images: [{ url: 'https://example.com/headphones.jpg', alt: 'Headphones' }]
 };
@@ -52,19 +52,19 @@ describe('CartPage', () => {
     expect(screen.getByRole('button', { name: /explore products/i })).toBeInTheDocument();
   });
 
-  it('updates totals and caps quantity at available stock', async () => {
+  it('updates INR totals and caps quantity at available stock', async () => {
     const user = userEvent.setup();
     renderCart([{ productId: sampleProduct._id, quantity: 1, product: sampleProduct }]);
 
     expect(screen.getByText('Test Wireless Headphones')).toBeInTheDocument();
-    expect(screen.getByText('$59.99')).toBeInTheDocument(); // $50 + $9.99 shipping
+    expect(screen.getByText('₹599')).toBeInTheDocument(); // ₹500 + ₹99 shipping
 
     const incBtn = screen.getByRole('button', {
       name: /increase quantity of test wireless headphones/i
     });
     await user.click(incBtn);
 
-    // Qty becomes 2 ($100.00 subtotal -> FREE shipping!)
+    // Qty becomes 2 (₹1,000 subtotal >= ₹999 -> FREE shipping!)
     expect(screen.getByText('Free')).toBeInTheDocument();
     expect(incBtn).toBeDisabled(); // Capped at stock = 2
 

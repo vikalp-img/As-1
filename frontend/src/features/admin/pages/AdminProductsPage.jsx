@@ -142,7 +142,7 @@ function ProductModal({ product, categories, onClose, onSaved }) {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <Input
-              label="Price (USD)"
+              label="Price (INR ₹)"
               type="number"
               step="0.01"
               min="0"
@@ -436,7 +436,10 @@ export default function AdminProductsPage() {
                 variant="outline"
                 size="sm"
                 disabled={!meta.hasPrevPage}
-                onClick={() => setPage((p) => p - 1)}
+                onClick={() => {
+                  setPage((p) => p - 1);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
               >
                 Previous
               </Button>
@@ -447,7 +450,10 @@ export default function AdminProductsPage() {
                 variant="outline"
                 size="sm"
                 disabled={!meta.hasNextPage}
-                onClick={() => setPage((p) => p + 1)}
+                onClick={() => {
+                  setPage((p) => p + 1);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
               >
                 Next
               </Button>

@@ -141,7 +141,7 @@ export default function CartPage() {
             </div>
             {cart.shipping > 0 && (
               <p className="text-xs text-stone-500">
-                Add {formatCurrency(10000 - cart.subtotal)} more for free shipping.
+                Add {formatCurrency(99900 - cart.subtotal)} more for free shipping.
               </p>
             )}
             <div className="flex justify-between border-t border-stone-200 pt-3 text-base font-bold text-stone-900">

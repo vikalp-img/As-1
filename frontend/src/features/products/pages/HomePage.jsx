@@ -58,8 +58,8 @@ export default function HomePage() {
           <div className="flex items-start gap-3 rounded-xl border border-stone-200 bg-white p-4">
             <Truck className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" aria-hidden="true" />
             <div>
-              <p className="text-sm font-semibold text-stone-900">Free shipping over $100</p>
-              <p className="text-xs text-stone-500">Flat $9.99 delivery on smaller orders.</p>
+              <p className="text-sm font-semibold text-stone-900">Free shipping over ₹999</p>
+              <p className="text-xs text-stone-500">Flat ₹99 delivery on smaller orders.</p>
             </div>
           </div>
           <div className="flex items-start gap-3 rounded-xl border border-stone-200 bg-white p-4">

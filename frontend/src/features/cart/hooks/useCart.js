@@ -14,8 +14,8 @@ import {
 } from '../cartSlice';
 
 export const CART_QUERY_KEY = ['cart'];
-const FREE_SHIPPING_THRESHOLD_CENTS = 10000;
-const SHIPPING_FEE_CENTS = 999;
+const FREE_SHIPPING_THRESHOLD_CENTS = 99900;
+const SHIPPING_FEE_CENTS = 9900;
 
 const recomputeTotals = (items) => {
   const subtotal = items.reduce((sum, item) => sum + (item.price || 0) * item.quantity, 0);

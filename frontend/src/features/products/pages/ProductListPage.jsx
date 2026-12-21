@@ -44,6 +44,9 @@ export default function ProductListPage() {
       next.set('page', '1');
     }
     setSearchParams(next, { replace: true });
+    if (Object.prototype.hasOwnProperty.call(updates, 'page')) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   // Debounced 400ms search synced to URL query string
@@ -124,7 +127,7 @@ export default function ProductListPage() {
       </div>
 
       <form onSubmit={handleApplyPrice} className="space-y-2.5">
-        <h3 className="text-sm font-semibold text-stone-900">Price range ($)</h3>
+        <h3 className="text-sm font-semibold text-stone-900">Price range (₹)</h3>
         <div className="grid grid-cols-2 gap-2">
           <input
             type="number"
@@ -133,7 +136,7 @@ export default function ProductListPage() {
             value={minPriceInput}
             onChange={(e) => setMinPriceInput(e.target.value)}
             placeholder="Min"
-            aria-label="Minimum price in dollars"
+            aria-label="Minimum price in rupees"
             className="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-sm"
           />
           <input
@@ -143,7 +146,7 @@ export default function ProductListPage() {
             value={maxPriceInput}
             onChange={(e) => setMaxPriceInput(e.target.value)}
             placeholder="Max"
-            aria-label="Maximum price in dollars"
+            aria-label="Maximum price in rupees"
             className="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-sm"
           />
         </div>
