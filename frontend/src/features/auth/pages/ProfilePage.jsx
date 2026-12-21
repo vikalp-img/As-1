@@ -6,10 +6,11 @@ import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { LogOut, Shield, User } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { Badge, Button, Input } from '@/components/ui';
+import { Badge, Button, ConfirmModal, Input } from '@/components/ui';
 import { getErrorMessage } from '@/lib/formatters';
 import { authApi } from '../api/authApi';
 import { clearCredentials, selectCurrentUser, setUser } from '../authSlice';
+import { useLogout } from '../hooks/useLogout';
 import { changePasswordFormSchema, profileFormSchema } from '../schemas';
 
 export default function ProfilePage() {
@@ -17,6 +18,7 @@ export default function ProfilePage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const user = useSelector(selectCurrentUser);
+  const logout = useLogout();
   const [profileError, setProfileError] = useState('');
   const [passwordError, setPasswordError] = useState('');
 
@@ -91,18 +93,6 @@ export default function ProfilePage() {
     }
   };
 
-  const handleLogout = async () => {
-    try {
-      await authApi.logout();
-    } catch {
-      // Clear local session regardless of network failure
-    }
-    dispatch(clearCredentials());
-    queryClient.clear();
-    toast.success('Signed out');
-    navigate('/', { replace: true });
-  };
-
   return (
     <section className="mx-auto max-w-4xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
@@ -118,11 +108,21 @@ export default function ProfilePage() {
             <p className="text-sm text-stone-500">{user?.email}</p>
           </div>
         </div>
-        <Button variant="outline" size="sm" onClick={handleLogout}>
+        <Button variant="outline" size="sm" onClick={logout.openLogoutConfirm}>
           <LogOut className="h-4 w-4" aria-hidden="true" />
           Sign out
         </Button>
       </div>
+
+      <ConfirmModal
+        isOpen={logout.isConfirmOpen}
+        title="Sign out?"
+        description="Are you sure you want to sign out of your account?"
+        confirmLabel="Sign out"
+        isLoading={logout.isLoggingOut}
+        onConfirm={logout.confirmLogout}
+        onCancel={logout.closeLogoutConfirm}
+      />
 
       <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
         <h2 className="text-lg font-semibold text-stone-900">Account & shipping address</h2>

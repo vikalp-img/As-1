@@ -1,5 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { LayoutDashboard, Package, ShoppingCart, Users } from 'lucide-react';
+import { LayoutDashboard, LogOut, Package, ShoppingCart, Users } from 'lucide-react';
+import { Button, ConfirmModal } from '@/components/ui';
+import { useLogout } from '@/features/auth/hooks/useLogout';
 import { cn } from '@/lib/cn';
 
 const ADMIN_LINKS = [
@@ -10,6 +12,8 @@ const ADMIN_LINKS = [
 ];
 
 export function AdminLayout() {
+  const logout = useLogout();
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-4">
@@ -18,7 +22,7 @@ export function AdminLayout() {
           <p className="text-sm text-stone-500">Manage catalog, orders, inventory, and customers.</p>
         </div>
 
-        <nav className="flex flex-wrap gap-2" aria-label="Admin navigation">
+        <nav className="flex flex-wrap items-center gap-2" aria-label="Admin navigation">
           {ADMIN_LINKS.map((item) => {
             const Icon = item.icon;
             return (
@@ -40,12 +44,26 @@ export function AdminLayout() {
               </NavLink>
             );
           })}
+          <Button variant="outline" size="md" onClick={logout.openLogoutConfirm}>
+            <LogOut className="h-4 w-4" aria-hidden="true" />
+            Sign out
+          </Button>
         </nav>
       </div>
 
       <div className="mt-6">
         <Outlet />
       </div>
+
+      <ConfirmModal
+        isOpen={logout.isConfirmOpen}
+        title="Sign out of Admin?"
+        description="Are you sure you want to sign out of your admin session?"
+        confirmLabel="Sign out"
+        isLoading={logout.isLoggingOut}
+        onConfirm={logout.confirmLogout}
+        onCancel={logout.closeLogoutConfirm}
+      />
     </div>
   );
 }
