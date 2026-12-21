@@ -6,6 +6,7 @@ const VARIANTS = {
   primary: 'bg-brand-600 text-white hover:bg-brand-700 shadow-sm',
   secondary: 'bg-stone-100 text-stone-900 hover:bg-stone-200',
   outline: 'border border-stone-300 bg-white text-stone-800 hover:bg-stone-50',
+  outlineInverse: 'border border-white/35 bg-transparent text-white hover:bg-white/15',
   danger: 'bg-red-600 text-white hover:bg-red-700',
   ghost: 'text-stone-700 hover:bg-stone-100'
 };

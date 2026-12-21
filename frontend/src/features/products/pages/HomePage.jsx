@@ -40,11 +40,7 @@ export default function HomePage() {
                 </Button>
               </Link>
               <Link to="/products?inStock=true&sort=price_asc">
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="border-white/25 bg-transparent text-white hover:bg-white/10"
-                >
+                <Button size="lg" variant="outlineInverse">
                   Browse best value
                 </Button>
               </Link>
