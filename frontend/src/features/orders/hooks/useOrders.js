@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useDispatch, useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
+import { selectCurrentUser, setUser } from '@/features/auth/authSlice';
 import { CART_QUERY_KEY } from '@/features/cart/hooks/useCart';
 import { getErrorMessage } from '@/lib/formatters';
 import { ordersApi } from '../api/ordersApi';
@@ -27,9 +29,15 @@ export function useOrderDetail(orderId) {
 
 export function useCreateOrder() {
   const queryClient = useQueryClient();
+  const dispatch = useDispatch();
+  const currentUser = useSelector(selectCurrentUser);
+
   return useMutation({
     mutationFn: ordersApi.createOrder,
     onSuccess: (order) => {
+      if (currentUser && order?.shippingAddress) {
+        dispatch(setUser({ ...currentUser, address: order.shippingAddress }));
+      }
       queryClient.invalidateQueries({ queryKey: CART_QUERY_KEY });
       queryClient.invalidateQueries({ queryKey: orderKeys.all });
       queryClient.setQueryData(orderKeys.detail(order._id), order);

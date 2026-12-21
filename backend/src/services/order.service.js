@@ -9,7 +9,7 @@ import {
   ORDER_STATUS
 } from '../constants/orderStatus.js';
 import { ROLES } from '../constants/roles.js';
-import { Cart, Order, Product } from '../models/index.js';
+import { Cart, Order, Product, User } from '../models/index.js';
 import ApiError from '../utils/ApiError.js';
 import { calculateOrderTotals } from '../utils/money.js';
 import { buildPaginationMeta, parsePagination } from '../utils/pagination.js';
@@ -98,6 +98,13 @@ const executeCreateOrder = async ({ userId, shippingAddress, session = null }) =
 
     cart.items = [];
     await cart.save(sessionOpts(session));
+
+    // Persist shipping address & phone to the user profile so it pre-fills next checkout & Profile page
+    await User.updateOne(
+      { _id: userId },
+      { $set: { address: shippingAddress } },
+      sessionOpts(session)
+    );
 
     return order;
   } catch (error) {
