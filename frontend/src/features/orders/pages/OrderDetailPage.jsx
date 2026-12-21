@@ -1,6 +1,11 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, CreditCard } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { ArrowLeft, CreditCard, Star } from 'lucide-react';
 import { Button, ErrorState, Skeleton } from '@/components/ui';
+import { RatingStars } from '@/features/products/components/RatingStars';
+import { reviewsApi } from '@/features/reviews/api/reviewsApi';
+import { ReviewModal } from '@/features/reviews/components/ReviewModal';
 import { formatCurrency, formatDateTime, getErrorMessage } from '@/lib/formatters';
 import { OrderStatusBadge } from '../components/OrderStatusBadge';
 import { useCancelOrder, useOrderDetail } from '../hooks/useOrders';
@@ -9,6 +14,18 @@ export default function OrderDetailPage() {
   const { id } = useParams();
   const detailQuery = useOrderDetail(id);
   const cancelMutation = useCancelOrder();
+  const [reviewTarget, setReviewTarget] = useState(null);
+
+  const isDelivered = detailQuery.data?.status === 'delivered';
+  const myReviewsQuery = useQuery({
+    queryKey: ['reviews', 'me'],
+    queryFn: reviewsApi.listMine,
+    enabled: isDelivered
+  });
+
+  const reviewByProduct = new Map(
+    (myReviewsQuery.data || []).map((review) => [String(review.product), review])
+  );
 
   if (detailQuery.isLoading) {
     return (
@@ -86,28 +103,64 @@ export default function OrderDetailPage() {
         <div className="rounded-2xl border border-stone-200 bg-white p-6">
           <h2 className="text-base font-semibold text-stone-900">Items</h2>
           <ul className="mt-4 divide-y divide-stone-100">
-            {order.items.map((item, idx) => (
-              <li key={`${item.product}-${idx}`} className="flex items-center gap-4 py-3">
-                {item.image && (
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    width={56}
-                    height={56}
-                    className="h-14 w-14 rounded-lg border border-stone-200 object-cover"
-                  />
-                )}
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-stone-900">{item.name}</p>
-                  <p className="text-xs text-stone-500">
-                    {formatCurrency(item.price)} × {item.quantity}
-                  </p>
-                </div>
-                <span className="text-sm font-semibold text-stone-900">
-                  {formatCurrency(item.price * item.quantity)}
-                </span>
-              </li>
-            ))}
+            {order.items.map((item, idx) => {
+              const productId = String(item.product);
+              const existingReview = isDelivered ? reviewByProduct.get(productId) : null;
+
+              return (
+                <li key={`${productId}-${idx}`} className="flex flex-wrap items-center gap-4 py-3">
+                  {item.image && (
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      width={56}
+                      height={56}
+                      className="h-14 w-14 rounded-lg border border-stone-200 object-cover"
+                    />
+                  )}
+                  <div className="min-w-[160px] flex-1">
+                    <Link
+                      to={`/products/${productId}`}
+                      className="text-sm font-medium text-stone-900 hover:text-brand-600"
+                    >
+                      {item.name}
+                    </Link>
+                    <p className="text-xs text-stone-500">
+                      {formatCurrency(item.price)} × {item.quantity}
+                    </p>
+                    {existingReview && (
+                      <div className="mt-1">
+                        <RatingStars rating={existingReview.rating} />
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex flex-col items-end gap-2">
+                    <span className="text-sm font-semibold text-stone-900">
+                      {formatCurrency(item.price * item.quantity)}
+                    </span>
+                    {isDelivered && (
+                      <Button
+                        size="sm"
+                        variant={existingReview ? 'outline' : 'primary'}
+                        onClick={() =>
+                          setReviewTarget({
+                            product: {
+                              productId,
+                              name: item.name,
+                              image: item.image
+                            },
+                            existingReview
+                          })
+                        }
+                      >
+                        <Star className="h-3.5 w-3.5" aria-hidden="true" />
+                        {existingReview ? 'Edit review' : 'Add review'}
+                      </Button>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
           </ul>
 
           <dl className="mt-4 space-y-1.5 border-t border-stone-200 pt-4 text-sm">
@@ -152,6 +205,13 @@ export default function OrderDetailPage() {
           </div>
         </div>
       </div>
+
+      <ReviewModal
+        isOpen={Boolean(reviewTarget)}
+        product={reviewTarget?.product}
+        existingReview={reviewTarget?.existingReview || null}
+        onClose={() => setReviewTarget(null)}
+      />
     </section>
   );
 }

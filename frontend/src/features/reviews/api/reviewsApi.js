@@ -1,6 +1,10 @@
 import apiClient from '@/lib/axios';
 
 export const reviewsApi = {
+  listMine: async () => {
+    const { data } = await apiClient.get('/reviews/me');
+    return data.data;
+  },
   listByProduct: async (productId, params = { page: 1, limit: 10 }) => {
     const { data } = await apiClient.get(`/reviews/product/${productId}`, { params });
     return { ...data.data, meta: data.meta };

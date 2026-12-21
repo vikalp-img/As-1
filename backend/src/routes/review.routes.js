@@ -11,6 +11,7 @@ import {
 
 const router = Router();
 
+router.get('/me', protect, reviewController.listMyReviews);
 router.get(
   '/product/:productId',
   validate(listProductReviewsSchema),
