@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import { MainLayout } from '@/components/layout/MainLayout';
 import NotFoundPage from '@/components/layout/NotFoundPage';
+import { AdminLayout } from '@/features/admin/components/AdminLayout';
 import { Spinner } from '@/components/ui';
 import { ProtectedRoute } from './ProtectedRoute';
 import { RoleGuard } from './RoleGuard';
@@ -18,6 +19,10 @@ const OrderDetailPage = lazy(() => import('@/features/orders/pages/OrderDetailPa
 const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'));
 const RegisterPage = lazy(() => import('@/features/auth/pages/RegisterPage'));
 const ProfilePage = lazy(() => import('@/features/auth/pages/ProfilePage'));
+const AdminDashboardPage = lazy(() => import('@/features/admin/pages/AdminDashboardPage'));
+const AdminOrdersPage = lazy(() => import('@/features/admin/pages/AdminOrdersPage'));
+const AdminProductsPage = lazy(() => import('@/features/admin/pages/AdminProductsPage'));
+const AdminUsersPage = lazy(() => import('@/features/admin/pages/AdminUsersPage'));
 
 const withSuspense = (Component) => (
   <Suspense
@@ -58,11 +63,13 @@ export const router = createBrowserRouter([
         children: [
           {
             path: 'admin',
-            element: (
-              <div className="p-8 text-center text-stone-500">
-                Admin panel coming in Phase 8…
-              </div>
-            )
+            element: <AdminLayout />,
+            children: [
+              { index: true, element: withSuspense(AdminDashboardPage) },
+              { path: 'orders', element: withSuspense(AdminOrdersPage) },
+              { path: 'products', element: withSuspense(AdminProductsPage) },
+              { path: 'users', element: withSuspense(AdminUsersPage) }
+            ]
           }
         ]
       },
