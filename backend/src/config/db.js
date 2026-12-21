@@ -5,21 +5,38 @@ import logger from './logger.js';
 mongoose.set('strictQuery', true);
 
 let cachedTransactionSupport = null;
+let connectPromise = null;
 
 export const connectDB = async (uri = env.MONGODB_URI) => {
-  await mongoose.connect(uri);
-  cachedTransactionSupport = null;
-  const txSupported = await supportsTransactions();
-
-  if (txSupported) {
-    logger.info('MongoDB connected successfully (replica set — transactions enabled)');
-  } else {
-    logger.warn(
-      'MongoDB connected in standalone mode (transactions unavailable). ' +
-        'Using atomic conditional updates with compensating rollback. ' +
-        'Use a replica set (MongoDB Atlas or rs0) in production.'
-    );
+  if (mongoose.connection.readyState === 1) {
+    return;
   }
+
+  if (connectPromise) {
+    return connectPromise;
+  }
+
+  connectPromise = (async () => {
+    try {
+      await mongoose.connect(uri);
+      cachedTransactionSupport = null;
+      const txSupported = await supportsTransactions();
+
+      if (txSupported) {
+        logger.info('MongoDB connected successfully (replica set — transactions enabled)');
+      } else {
+        logger.warn(
+          'MongoDB connected in standalone mode (transactions unavailable). ' +
+            'Using atomic conditional updates with compensating rollback. ' +
+            'Use a replica set (MongoDB Atlas or rs0) in production.'
+        );
+      }
+    } finally {
+      connectPromise = null;
+    }
+  })();
+
+  return connectPromise;
 };
 
 /**

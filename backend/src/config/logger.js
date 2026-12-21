@@ -4,7 +4,11 @@ import winston from 'winston';
 import env from './env.js';
 import { LOGS_DIR } from './paths.js';
 
-fs.mkdirSync(LOGS_DIR, { recursive: true });
+const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+
+if (!isServerless) {
+  fs.mkdirSync(LOGS_DIR, { recursive: true });
+}
 
 const SENSITIVE_KEY_PATTERN =
   /password|token|secret|authorization|cookie|apikey|api_key|card|cvc|cvv|stripe-signature/i;
@@ -66,17 +70,14 @@ const fileFormat = winston.format.combine(
   winston.format.json()
 );
 
-const logger = winston.createLogger({
-  level: env.LOG_LEVEL,
-  silent: env.IS_TEST,
-  defaultMeta: {
-    service: env.APP_NAME,
-    environment: env.NODE_ENV
-  },
-  transports: [
-    new winston.transports.Console({
-      format: env.IS_PROD ? fileFormat : consoleFormat
-    }),
+const transports = [
+  new winston.transports.Console({
+    format: env.IS_PROD || isServerless ? fileFormat : consoleFormat
+  })
+];
+
+if (!isServerless) {
+  transports.push(
     new winston.transports.File({
       filename: path.join(LOGS_DIR, 'error.log'),
       level: 'error',
@@ -86,7 +87,17 @@ const logger = winston.createLogger({
       filename: path.join(LOGS_DIR, 'combined.log'),
       format: fileFormat
     })
-  ]
+  );
+}
+
+const logger = winston.createLogger({
+  level: env.LOG_LEVEL,
+  silent: env.IS_TEST,
+  defaultMeta: {
+    service: env.APP_NAME,
+    environment: env.NODE_ENV
+  },
+  transports
 });
 
 export default logger;
