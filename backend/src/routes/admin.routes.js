@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import * as adminController from '../controllers/admin.controller.js';
 import * as categoryController from '../controllers/category.controller.js';
 import * as orderController from '../controllers/order.controller.js';
 import * as productController from '../controllers/product.controller.js';
@@ -22,6 +23,9 @@ import { listUsersQuerySchema, updateUserStatusSchema } from '../validators/user
 const router = Router();
 
 router.use(protect, restrictTo(ROLES.ADMIN));
+
+// Stats
+router.get('/stats', adminController.getStats);
 
 // Users
 router.get('/users', validate(listUsersQuerySchema), userController.adminListUsers);
