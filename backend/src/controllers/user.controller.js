@@ -33,7 +33,9 @@ export const changePassword = asyncHandler(async (req, res) => {
 });
 
 export const adminListUsers = asyncHandler(async (req, res) => {
-  const { items, meta } = await userService.listUsers(req.query);
+  const { items, meta } = await userService.listUsers(req.query, {
+    excludeUserId: req.user._id
+  });
   return sendSuccess(res, {
     statusCode: HTTP_STATUS.OK,
     message: 'Users fetched',
