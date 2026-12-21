@@ -3,6 +3,16 @@ import * as reviewService from '../services/review.service.js';
 import asyncHandler from '../utils/asyncHandler.js';
 import { sendSuccess } from '../utils/response.js';
 
+export const adminListReviews = asyncHandler(async (req, res) => {
+  const { items, meta } = await reviewService.adminListReviews(req.query);
+  return sendSuccess(res, {
+    statusCode: HTTP_STATUS.OK,
+    message: 'Reviews fetched',
+    data: items,
+    meta
+  });
+});
+
 export const listMyReviews = asyncHandler(async (req, res) => {
   const items = await reviewService.listUserReviews(req.user._id);
   return sendSuccess(res, {

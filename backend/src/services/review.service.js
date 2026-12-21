@@ -62,6 +62,36 @@ export const listUserReviews = async (userId) => {
   return Review.find({ user: userId }).sort({ updatedAt: -1 }).lean();
 };
 
+export const adminListReviews = async (query = {}) => {
+  const { page, limit, skip } = parsePagination(query, { defaultLimit: 20, maxLimit: 100 });
+  const filter = {};
+
+  if (query.rating) {
+    filter.rating = Number(query.rating);
+  }
+
+  if (query.search) {
+    const escaped = query.search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    filter.comment = { $regex: escaped, $options: 'i' };
+  }
+
+  const [items, total] = await Promise.all([
+    Review.find(filter)
+      .populate('user', 'name email isActive')
+      .populate('product', 'name slug sku images avgRating reviewCount')
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    Review.countDocuments(filter)
+  ]);
+
+  return {
+    items,
+    meta: buildPaginationMeta({ page, limit, total })
+  };
+};
+
 export const createReview = async ({ userId, productId, rating, comment }) => {
   const product = await Product.findOne({ _id: productId, isDeleted: false }).select('_id').lean();
   if (!product) {

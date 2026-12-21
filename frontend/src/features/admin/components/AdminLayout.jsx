@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageSquare,
   Package,
   ShieldCheck,
   ShoppingCart,
@@ -23,6 +24,7 @@ const ADMIN_LINKS = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/admin/orders', label: 'Orders', icon: ShoppingCart },
   { to: '/admin/products', label: 'Products', icon: Package },
+  { to: '/admin/reviews', label: 'Reviews', icon: MessageSquare },
   { to: '/admin/users', label: 'Users', icon: Users },
   { to: '/admin/profile', label: 'Profile', icon: User }
 ];
@@ -31,6 +33,7 @@ const PAGE_TITLES = {
   '/admin': { title: 'Dashboard', subtitle: 'Revenue overview, top sellers, and inventory alerts.' },
   '/admin/orders': { title: 'Orders', subtitle: 'Filter orders and update fulfillment status.' },
   '/admin/products': { title: 'Products', subtitle: 'Create, edit, upload images, and update stock.' },
+  '/admin/reviews': { title: 'Reviews', subtitle: 'Read customer feedback and moderate reviews.' },
   '/admin/users': { title: 'Users', subtitle: 'View customers and manage account access.' },
   '/admin/profile': { title: 'Profile', subtitle: 'Update your admin profile and password.' }
 };

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
@@ -9,9 +10,16 @@ import { adminApi } from '../api/adminApi';
 
 export default function AdminUsersPage() {
   const queryClient = useQueryClient();
+  const [searchParams] = useSearchParams();
+  const urlSearch = searchParams.get('search') || '';
   const currentUser = useSelector(selectCurrentUser);
   const [page, setPage] = useState(1);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(urlSearch);
+
+  useEffect(() => {
+    setSearch(urlSearch);
+    setPage(1);
+  }, [urlSearch]);
 
   const usersQuery = useQuery({
     queryKey: ['admin', 'users', { page, search }],
