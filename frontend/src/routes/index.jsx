@@ -6,6 +6,7 @@ import { AdminLayout } from '@/features/admin/components/AdminLayout';
 import { Spinner } from '@/components/ui';
 import { ProtectedRoute } from './ProtectedRoute';
 import { RoleGuard } from './RoleGuard';
+import { StorefrontGuard } from './StorefrontGuard';
 
 const HomePage = lazy(() => import('@/features/products/pages/HomePage'));
 const ProductListPage = lazy(() => import('@/features/products/pages/ProductListPage'));
@@ -37,38 +38,47 @@ const withSuspense = (Component) => (
 );
 
 export const router = createBrowserRouter([
+  // Dedicated Admin Panel shell (left sidebar, no storefront nav/cart)
+  {
+    element: <RoleGuard allowedRoles={['admin']} />,
+    children: [
+      {
+        path: '/admin',
+        element: <AdminLayout />,
+        children: [
+          { index: true, element: withSuspense(AdminDashboardPage) },
+          { path: 'orders', element: withSuspense(AdminOrdersPage) },
+          { path: 'products', element: withSuspense(AdminProductsPage) },
+          { path: 'users', element: withSuspense(AdminUsersPage) },
+          { path: 'profile', element: withSuspense(ProfilePage) }
+        ]
+      }
+    ]
+  },
+
+  // Customer Storefront shell
   {
     path: '/',
     element: <MainLayout />,
     children: [
-      { index: true, element: withSuspense(HomePage) },
-      { path: 'products', element: withSuspense(ProductListPage) },
-      { path: 'products/:slugOrId', element: withSuspense(ProductDetailPage) },
-      { path: 'cart', element: withSuspense(CartPage) },
       { path: 'login', element: withSuspense(LoginPage) },
       { path: 'register', element: withSuspense(RegisterPage) },
       {
-        element: <ProtectedRoute />,
+        element: <StorefrontGuard />,
         children: [
-          { path: 'profile', element: withSuspense(ProfilePage) },
-          { path: 'checkout', element: withSuspense(CheckoutPage) },
-          { path: 'orders', element: withSuspense(OrdersPage) },
-          { path: 'orders/:id', element: withSuspense(OrderDetailPage) },
-          { path: 'orders/:id/pay', element: withSuspense(OrderPaymentPage) },
-          { path: 'orders/:id/result', element: withSuspense(OrderResultPage) }
-        ]
-      },
-      {
-        element: <RoleGuard allowedRoles={['admin']} />,
-        children: [
+          { index: true, element: withSuspense(HomePage) },
+          { path: 'products', element: withSuspense(ProductListPage) },
+          { path: 'products/:slugOrId', element: withSuspense(ProductDetailPage) },
+          { path: 'cart', element: withSuspense(CartPage) },
           {
-            path: 'admin',
-            element: <AdminLayout />,
+            element: <ProtectedRoute />,
             children: [
-              { index: true, element: withSuspense(AdminDashboardPage) },
-              { path: 'orders', element: withSuspense(AdminOrdersPage) },
-              { path: 'products', element: withSuspense(AdminProductsPage) },
-              { path: 'users', element: withSuspense(AdminUsersPage) }
+              { path: 'profile', element: withSuspense(ProfilePage) },
+              { path: 'checkout', element: withSuspense(CheckoutPage) },
+              { path: 'orders', element: withSuspense(OrdersPage) },
+              { path: 'orders/:id', element: withSuspense(OrderDetailPage) },
+              { path: 'orders/:id/pay', element: withSuspense(OrderPaymentPage) },
+              { path: 'orders/:id/result', element: withSuspense(OrderResultPage) }
             ]
           }
         ]

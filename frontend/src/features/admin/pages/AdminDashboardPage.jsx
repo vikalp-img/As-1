@@ -8,7 +8,7 @@ import {
   XAxis,
   YAxis
 } from 'recharts';
-import { AlertTriangle, DollarSign, PackageCheck, ShoppingBag, Users } from 'lucide-react';
+import { AlertTriangle, IndianRupee, PackageCheck, ShoppingBag, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge, ErrorState, Skeleton } from '@/components/ui';
 import { formatCurrency, getErrorMessage } from '@/lib/formatters';
@@ -71,7 +71,7 @@ export default function AdminDashboardPage() {
           label="Total revenue"
           value={formatCurrency(stats.totalRevenue)}
           hint={`${stats.paidOrderCount} paid/fulfilled orders`}
-          icon={DollarSign}
+          icon={IndianRupee}
         />
         <StatCard
           label="Orders today"

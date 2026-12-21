@@ -52,7 +52,7 @@ export default function LoginPage() {
       }
 
       toast.success(`Welcome back, ${session.user.name}!`);
-      navigate(session.user.role === 'admin' && redirectTo === '/' ? '/admin' : redirectTo, {
+      navigate(session.user.role === 'admin' ? '/admin' : redirectTo, {
         replace: true
       });
     } catch (error) {
