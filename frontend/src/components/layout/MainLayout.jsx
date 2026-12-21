@@ -37,45 +37,50 @@ export function MainLayout() {
           </Link>
 
           <nav className="hidden items-center gap-6 md:flex" aria-label="Primary navigation">
-            <NavLink to="/" end className={navLinkClass}>
-              Home
-            </NavLink>
-            <NavLink to="/products" className={navLinkClass}>
-              Products
-            </NavLink>
-            {user && (
-              <NavLink to="/orders" className={navLinkClass}>
-                Orders
-              </NavLink>
-            )}
-            {isAdmin && (
+            {isAdmin ? (
               <NavLink to="/admin" className={navLinkClass}>
                 <span className="inline-flex items-center gap-1">
                   <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                  Admin
+                  Admin Panel
                 </span>
               </NavLink>
+            ) : (
+              <>
+                <NavLink to="/" end className={navLinkClass}>
+                  Home
+                </NavLink>
+                <NavLink to="/products" className={navLinkClass}>
+                  Products
+                </NavLink>
+                {user && (
+                  <NavLink to="/orders" className={navLinkClass}>
+                    Orders
+                  </NavLink>
+                )}
+              </>
             )}
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <button
-              type="button"
-              onClick={() => dispatch(setCartDrawerOpen(true))}
-              aria-label={`Open shopping cart${cartCount > 0 ? `, ${cartCount} items` : ''}`}
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg text-stone-700 hover:bg-stone-100 cursor-pointer"
-            >
-              <ShoppingBag className="h-5 w-5" aria-hidden="true" />
-              {cartCount > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1 text-[11px] font-semibold text-white">
-                  {cartCount}
-                </span>
-              )}
-            </button>
+            {!isAdmin && (
+              <button
+                type="button"
+                onClick={() => dispatch(setCartDrawerOpen(true))}
+                aria-label={`Open shopping cart${cartCount > 0 ? `, ${cartCount} items` : ''}`}
+                className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg text-stone-700 hover:bg-stone-100 cursor-pointer"
+              >
+                <ShoppingBag className="h-5 w-5" aria-hidden="true" />
+                {cartCount > 0 && (
+                  <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1 text-[11px] font-semibold text-white">
+                    {cartCount}
+                  </span>
+                )}
+              </button>
+            )}
 
             {user ? (
               <Link
-                to="/profile"
+                to={isAdmin ? '/admin/profile' : '/profile'}
                 className="hidden items-center gap-2 rounded-lg border border-stone-200 px-3 py-1.5 text-sm font-medium text-stone-800 hover:bg-stone-50 sm:inline-flex"
               >
                 <User className="h-4 w-4" aria-hidden="true" />
@@ -108,49 +113,66 @@ export function MainLayout() {
             aria-label="Mobile navigation"
           >
             <div className="flex flex-col gap-3">
-              <NavLink to="/" end className={navLinkClass} onClick={() => setMobileMenuOpen(false)}>
-                Home
-              </NavLink>
-              <NavLink
-                to="/products"
-                className={navLinkClass}
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Products
-              </NavLink>
-              <NavLink
-                to="/cart"
-                className={navLinkClass}
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Cart
-              </NavLink>
-              {user && (
+              {isAdmin ? (
                 <>
                   <NavLink
-                    to="/orders"
+                    to="/admin"
                     className={navLinkClass}
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    Orders
+                    Admin Panel
                   </NavLink>
                   <NavLink
-                    to="/profile"
+                    to="/admin/profile"
                     className={navLinkClass}
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     Profile
                   </NavLink>
                 </>
-              )}
-              {isAdmin && (
-                <NavLink
-                  to="/admin"
-                  className={navLinkClass}
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Admin Panel
-                </NavLink>
+              ) : (
+                <>
+                  <NavLink
+                    to="/"
+                    end
+                    className={navLinkClass}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Home
+                  </NavLink>
+                  <NavLink
+                    to="/products"
+                    className={navLinkClass}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Products
+                  </NavLink>
+                  <NavLink
+                    to="/cart"
+                    className={navLinkClass}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Cart
+                  </NavLink>
+                  {user && (
+                    <>
+                      <NavLink
+                        to="/orders"
+                        className={navLinkClass}
+                        onClick={() => setMobileMenuOpen(false)}
+                      >
+                        Orders
+                      </NavLink>
+                      <NavLink
+                        to="/profile"
+                        className={navLinkClass}
+                        onClick={() => setMobileMenuOpen(false)}
+                      >
+                        Profile
+                      </NavLink>
+                    </>
+                  )}
+                </>
               )}
               {!user && (
                 <NavLink
@@ -170,7 +192,7 @@ export function MainLayout() {
         <Outlet />
       </main>
 
-      <CartDrawer />
+      {!isAdmin && <CartDrawer />}
 
       <footer className="border-t border-stone-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-6 text-xs text-stone-500 sm:flex-row sm:px-6 lg:px-8">
