@@ -4,8 +4,9 @@ Production-style e-commerce mini store refactored from existing Express/MongoDB 
 
 ## Live Demo & Links
 
-- **Frontend (Vercel):** `<REPLACE_WITH_VERCEL_URL>`
-- **Backend API (Render):** `<REPLACE_WITH_RENDER_URL>/api/v1`
+- **Frontend (Vercel):** https://graphketing-store-web.vercel.app
+- **Backend API (Vercel Serverless):** https://graphketing-store-api.vercel.app/api/v1
+- **GitHub Repository:** https://github.com/vikalp-img/As-1
 - **API Docs:** [docs/openapi.yaml](docs/openapi.yaml)
 - **ER Diagram:** [docs/ER-DIAGRAM.md](docs/ER-DIAGRAM.md)
 - **5-Minute Demo Script:** [docs/VIDEO-SCRIPT.md](docs/VIDEO-SCRIPT.md)
@@ -153,7 +154,7 @@ npm --prefix frontend run build
 ## Key Design Decisions
 
 1. **JavaScript (ESM) over TypeScript (aligned with existing repo)**: Both provided starter repos used modern ESM JavaScript (`"type": "module"`). Per the brief's convention-alignment rule, we kept clean JavaScript + Zod runtime validation and selected **Deployment configs**, **Automated tests**, and **Docker + GitHub Actions CI** as the 3 bonus tasks.
-2. **Integer Cents Currency Everywhere**: Prices, subtotals, shipping fees (`$9.99` flat, free ≥ `$100.00`), and order totals are stored and computed exclusively as integer cents on the backend and formatted via `Intl.NumberFormat` on the frontend.
+2. **Integer Paise Currency Everywhere (INR)**: Prices, subtotals, shipping fees (`₹99` flat, free ≥ `₹999`), and order totals are stored and computed exclusively as integer paise on the backend and formatted via `Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })` on the frontend.
 3. **Atomic Stock Consistency**: Order creation runs inside `session.withTransaction(...)` using conditional `findOneAndUpdate({ _id, isDeleted: false, stock: { $gte: qty } }, { $inc: { stock: -qty } })`. Simultaneous buyers racing for the last unit serialize cleanly: exactly one succeeds (`201`), all others get `409 Conflict`. Cancellation and the 30-minute expiry cron reuse the exact same atomic restore transaction.
 4. **Refresh Token Rotation + Reuse Detection**: Refresh tokens live solely in `httpOnly` cookies, include a unique `jti`, and only their SHA-256 hash is persisted. Reusing an already-rotated token immediately clears the stored hash and returns `401`. Access tokens stay strictly in Redux memory (never `localStorage`).
 5. **Idempotent Raw-Body Stripe Webhook**: `/api/v1/payments/webhook` is mounted with `express.raw()` *before* `express.json()`. A dedicated `StripeEvent` collection with a unique index on `eventId` prevents duplicate processing across concurrent retries.
@@ -175,7 +176,7 @@ Production Vite build output (`frontend/dist`):
 ## Known Limitations & Future Improvements
 
 - **Known limitations:**
-  - Single currency (`USD`) configured across catalog and Stripe.
+  - Single currency (`INR`) configured across catalog and Stripe.
   - Seeded products use Unsplash demo URLs; Cloudinary upload requires user's real Cloudinary keys.
   - Local `mongodb-memory-server` replica set is used for tests; production requires Atlas or a replica-set MongoDB deployment.
 - **With more time:**

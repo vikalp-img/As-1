@@ -5,11 +5,11 @@ Hi Vanshika,
 Please find my submission for the Graphketing E-Commerce Mini Store (MERN) technical assessment.
 
 Links:
-- GitHub Repository: <REPLACE_WITH_GITHUB_REPO_URL>
-- Live Frontend: <REPLACE_WITH_VERCEL_URL>
-- Live Backend API: <REPLACE_WITH_RENDER_URL>/api/v1
-- API Reference (OpenAPI): <REPLACE_WITH_GITHUB_REPO_URL>/blob/main/docs/openapi.yaml
-- ER Diagram: <REPLACE_WITH_GITHUB_REPO_URL>/blob/main/docs/ER-DIAGRAM.md
+- GitHub Repository: https://github.com/vikalp-img/As-1
+- Live Frontend: https://graphketing-store-web.vercel.app
+- Live Backend API: https://graphketing-store-api.vercel.app/api/v1
+- API Reference (OpenAPI): https://github.com/vikalp-img/As-1/blob/main/docs/openapi.yaml
+- ER Diagram: https://github.com/vikalp-img/As-1/blob/main/docs/ER-DIAGRAM.md
 - 5-Minute Walkthrough Video: <REPLACE_WITH_VIDEO_URL>
 
 Highlights of the implementation:
