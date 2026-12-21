@@ -1,11 +1,13 @@
 import { Router } from 'express';
 import * as categoryController from '../controllers/category.controller.js';
+import * as orderController from '../controllers/order.controller.js';
 import * as productController from '../controllers/product.controller.js';
 import * as userController from '../controllers/user.controller.js';
 import { ROLES } from '../constants/roles.js';
 import { protect, restrictTo } from '../middlewares/auth.js';
 import { productImagesUpload } from '../middlewares/upload.js';
 import validate from '../middlewares/validate.js';
+import { listOrdersQuerySchema, updateOrderStatusSchema } from '../validators/order.validator.js';
 import {
   categoryIdParamSchema,
   createCategorySchema,
@@ -60,6 +62,14 @@ router.delete(
   '/products/:id',
   validate(productIdParamSchema),
   productController.adminDeleteProduct
+);
+
+// Orders
+router.get('/orders', validate(listOrdersQuerySchema), orderController.adminListOrders);
+router.patch(
+  '/orders/:id/status',
+  validate(updateOrderStatusSchema),
+  orderController.adminUpdateOrderStatus
 );
 
 export default router;

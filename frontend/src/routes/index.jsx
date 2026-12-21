@@ -10,6 +10,9 @@ const HomePage = lazy(() => import('@/features/products/pages/HomePage'));
 const ProductListPage = lazy(() => import('@/features/products/pages/ProductListPage'));
 const ProductDetailPage = lazy(() => import('@/features/products/pages/ProductDetailPage'));
 const CartPage = lazy(() => import('@/features/cart/pages/CartPage'));
+const CheckoutPage = lazy(() => import('@/features/checkout/pages/CheckoutPage'));
+const OrdersPage = lazy(() => import('@/features/orders/pages/OrdersPage'));
+const OrderDetailPage = lazy(() => import('@/features/orders/pages/OrderDetailPage'));
 const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'));
 const RegisterPage = lazy(() => import('@/features/auth/pages/RegisterPage'));
 const ProfilePage = lazy(() => import('@/features/auth/pages/ProfilePage'));
@@ -39,7 +42,12 @@ export const router = createBrowserRouter([
       { path: 'register', element: withSuspense(RegisterPage) },
       {
         element: <ProtectedRoute />,
-        children: [{ path: 'profile', element: withSuspense(ProfilePage) }]
+        children: [
+          { path: 'profile', element: withSuspense(ProfilePage) },
+          { path: 'checkout', element: withSuspense(CheckoutPage) },
+          { path: 'orders', element: withSuspense(OrdersPage) },
+          { path: 'orders/:id', element: withSuspense(OrderDetailPage) }
+        ]
       },
       {
         element: <RoleGuard allowedRoles={['admin']} />,
