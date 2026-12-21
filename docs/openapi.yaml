@@ -1,0 +1,433 @@
+openapi: 3.0.3
+info:
+  title: Graphketing Mini Store API
+  version: 1.0.0
+  description: REST API for the Graphketing E-Commerce Mini Store (MERN). All prices are integer cents.
+servers:
+  - url: http://localhost:5000
+    description: Local development server
+tags:
+  - name: Health
+  - name: Auth
+  - name: Users
+  - name: Categories
+  - name: Products
+  - name: Cart
+  - name: Orders
+  - name: Payments
+  - name: Reviews
+  - name: Admin
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    refreshCookie:
+      type: apiKey
+      in: cookie
+      name: refreshToken
+
+  schemas:
+    Envelope:
+      type: object
+      properties:
+        success: { type: boolean }
+        message: { type: string }
+        data: {}
+        meta:
+          type: object
+          properties:
+            page: { type: integer }
+            limit: { type: integer }
+            total: { type: integer }
+            totalPages: { type: integer }
+            hasNextPage: { type: boolean }
+            hasPrevPage: { type: boolean }
+    ErrorEnvelope:
+      type: object
+      properties:
+        success: { type: boolean, example: false }
+        message: { type: string }
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field: { type: string }
+              message: { type: string }
+    ShippingAddress:
+      type: object
+      required: [fullName, phone, line1, city, state, postalCode, country]
+      properties:
+        fullName: { type: string }
+        phone: { type: string }
+        line1: { type: string }
+        line2: { type: string }
+        city: { type: string }
+        state: { type: string }
+        postalCode: { type: string }
+        country: { type: string }
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Service health check
+      responses:
+        '200': { description: Service is healthy }
+
+  /api/v1/health:
+    get:
+      tags: [Health]
+      summary: API v1 health check
+      responses:
+        '200': { description: API is healthy }
+
+  /api/v1/auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a new customer account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name: { type: string, minLength: 2 }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+      responses:
+        '201': { description: Account created; sets httpOnly refreshToken cookie }
+        '409': { description: Email already exists }
+
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      summary: Login with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200': { description: Signed in; returns accessToken and sets httpOnly refreshToken cookie }
+        '401': { description: Invalid credentials }
+        '403': { description: Account deactivated }
+
+  /api/v1/auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Rotate refresh token cookie and issue new 15m access token
+      security: [{ refreshCookie: [] }]
+      responses:
+        '200': { description: New access token and rotated refresh cookie }
+        '401': { description: Missing, expired, invalid, or reused refresh token }
+
+  /api/v1/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Invalidate stored refresh token hash and clear cookie
+      responses:
+        '200': { description: Signed out }
+
+  /api/v1/users/me:
+    get:
+      tags: [Users]
+      summary: Get current user profile
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: User profile }
+    patch:
+      tags: [Users]
+      summary: Update current user name or address
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Profile updated }
+
+  /api/v1/users/me/password:
+    patch:
+      tags: [Users]
+      summary: Change current user password and invalidate active refresh sessions
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Password updated }
+
+  /api/v1/categories:
+    get:
+      tags: [Categories]
+      summary: List all categories
+      responses:
+        '200': { description: Categories list }
+
+  /api/v1/products:
+    get:
+      tags: [Products]
+      summary: Public product search, filtering, sorting, and pagination
+      parameters:
+        - { in: query, name: search, schema: { type: string } }
+        - { in: query, name: category, schema: { type: string }, description: Slug or ObjectId }
+        - { in: query, name: minPrice, schema: { type: integer }, description: Cents }
+        - { in: query, name: maxPrice, schema: { type: integer }, description: Cents }
+        - { in: query, name: minRating, schema: { type: number } }
+        - { in: query, name: inStock, schema: { type: string, enum: ['true', 'false'] } }
+        - { in: query, name: sort, schema: { type: string, enum: [newest, price_asc, price_desc, rating] } }
+        - { in: query, name: page, schema: { type: integer, default: 1 } }
+        - { in: query, name: limit, schema: { type: integer, default: 12 } }
+      responses:
+        '200': { description: Paginated products }
+
+  /api/v1/products/{slugOrId}:
+    get:
+      tags: [Products]
+      summary: Get product details with up to 4 related products
+      parameters:
+        - { in: path, name: slugOrId, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Product detail and relatedProducts }
+        '404': { description: Product not found or soft-deleted }
+
+  /api/v1/cart:
+    get:
+      tags: [Cart]
+      summary: Get authenticated user's cart with server-computed totals
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Hydrated cart }
+    delete:
+      tags: [Cart]
+      summary: Clear cart
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Empty cart }
+
+  /api/v1/cart/items:
+    post:
+      tags: [Cart]
+      summary: Add item to cart (capped at product stock)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Updated cart }
+        '409': { description: Out of stock or exceeds stock }
+
+  /api/v1/cart/items/{productId}:
+    patch:
+      tags: [Cart]
+      summary: Update item quantity (0 removes item)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Updated cart }
+    delete:
+      tags: [Cart]
+      summary: Remove item from cart
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Updated cart }
+
+  /api/v1/cart/merge:
+    post:
+      tags: [Cart]
+      summary: Merge guest local cart into server cart on login
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Merged cart }
+
+  /api/v1/orders:
+    post:
+      tags: [Orders]
+      summary: Place order from cart (MongoDB transaction + atomic stock decrement)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [shippingAddress]
+              properties:
+                shippingAddress: { $ref: '#/components/schemas/ShippingAddress' }
+      responses:
+        '201': { description: Order created with status pending }
+        '409': { description: Insufficient stock }
+    get:
+      tags: [Orders]
+      summary: List current user's orders
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Paginated orders }
+
+  /api/v1/orders/{id}:
+    get:
+      tags: [Orders]
+      summary: Get single order detail (owner or admin)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Order detail }
+
+  /api/v1/orders/{id}/cancel:
+    post:
+      tags: [Orders]
+      summary: Cancel pending/paid order and restore stock transactionally
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Order cancelled }
+        '409': { description: Order status cannot be cancelled }
+
+  /api/v1/payments/create-intent:
+    post:
+      tags: [Payments]
+      summary: Create or reuse Stripe PaymentIntent for a pending order
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [orderId]
+              properties:
+                orderId: { type: string }
+      responses:
+        '200': { description: clientSecret and paymentIntentId }
+
+  /api/v1/payments/webhook:
+    post:
+      tags: [Payments]
+      summary: Stripe raw-body signed webhook (idempotent)
+      parameters:
+        - { in: header, name: stripe-signature, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Event received (duplicate flag indicates replay) }
+        '400': { description: Invalid signature }
+
+  /api/v1/reviews/product/{productId}:
+    get:
+      tags: [Reviews]
+      summary: List reviews and rating distribution for a product
+      responses:
+        '200': { description: Paginated reviews + rating breakdown }
+
+  /api/v1/reviews:
+    post:
+      tags: [Reviews]
+      summary: Create review (delivered order required, once per product)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Review created and product rating recalculated }
+        '403': { description: No delivered order containing product }
+        '409': { description: Duplicate review }
+
+  /api/v1/reviews/{id}:
+    patch:
+      tags: [Reviews]
+      summary: Edit own review
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Review updated }
+    delete:
+      tags: [Reviews]
+      summary: Delete own review (or admin)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Review deleted }
+
+  /api/v1/admin/stats:
+    get:
+      tags: [Admin]
+      summary: Dashboard stats (totalRevenue, ordersToday, top 5, low-stock <5, 14-day trend)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Aggregated metrics }
+
+  /api/v1/admin/users:
+    get:
+      tags: [Admin]
+      summary: List all users (paginated, searchable)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Users list }
+
+  /api/v1/admin/users/{id}/status:
+    patch:
+      tags: [Admin]
+      summary: Deactivate or reactivate a user
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: User status updated }
+
+  /api/v1/admin/categories:
+    post:
+      tags: [Admin]
+      summary: Create category
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Category created }
+
+  /api/v1/admin/categories/{id}:
+    delete:
+      tags: [Admin]
+      summary: Delete category if unused
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Category deleted }
+
+  /api/v1/admin/products:
+    get:
+      tags: [Admin]
+      summary: List products for admin (supports lowStock and includeDeleted)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Admin products list }
+    post:
+      tags: [Admin]
+      summary: Create product (supports multipart images[] max 4 via Cloudinary)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Product created }
+
+  /api/v1/admin/products/{id}:
+    patch:
+      tags: [Admin]
+      summary: Update product and images (max 4)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Product updated }
+    delete:
+      tags: [Admin]
+      summary: Soft-delete product
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Product soft-deleted }
+
+  /api/v1/admin/products/{id}/stock:
+    patch:
+      tags: [Admin]
+      summary: Inline stock update / restock
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Stock updated }
+
+  /api/v1/admin/orders:
+    get:
+      tags: [Admin]
+      summary: Filter orders by status, date range, and orderNumber
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Paginated orders }
+
+  /api/v1/admin/orders/{id}/status:
+    patch:
+      tags: [Admin]
+      summary: Move order status (paid->shipped, shipped->delivered, pending/paid->cancelled)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Status updated }
+        '409': { description: Invalid transition }
