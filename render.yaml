@@ -13,6 +13,14 @@ services:
         value: 5000
       - key: API_PREFIX
         value: /api/v1
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: STRIPE_CURRENCY
+        value: inr
+      - key: CRON_ENABLED
+        value: "true"
+      - key: ORDER_EXPIRY_MINUTES
+        value: "30"
       - key: MONGODB_URI
         sync: false
       - key: CORS_ORIGIN
