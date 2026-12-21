@@ -18,7 +18,9 @@ export const connectDB = async (uri = env.MONGODB_URI) => {
 
   connectPromise = (async () => {
     try {
-      await mongoose.connect(uri);
+      await mongoose.connect(uri, {
+        serverSelectionTimeoutMS: 8000
+      });
       cachedTransactionSupport = null;
       const txSupported = await supportsTransactions();
 
