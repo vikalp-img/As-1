@@ -18,14 +18,14 @@ const img = (photoId, alt) => ({
   alt
 });
 
-// 33 realistic products across 3 categories (prices in integer cents)
+// 33 realistic products across 3 categories (prices in integer paise, 100 paise = ₹1)
 const PRODUCT_SEEDS = [
   // Electronics (11)
   {
     name: 'Wireless Noise-Cancelling Headphones',
     description:
       'Over-ear Bluetooth 5.3 headphones with adaptive active noise cancellation, 36-hour battery life, and memory foam ear cushions.',
-    price: 18999,
+    price: 1299900,
     categorySlug: 'electronics',
     sku: 'EL-WNC-001',
     stock: 24,
@@ -35,7 +35,7 @@ const PRODUCT_SEEDS = [
     name: 'Mechanical Keyboard 75% Layout',
     description:
       'Hot-swappable tactile mechanical keyboard with CNC aluminum frame, PBT keycaps, and USB-C wired or wireless connectivity.',
-    price: 12900,
+    price: 699900,
     categorySlug: 'electronics',
     sku: 'EL-MKB-002',
     stock: 15,
@@ -45,7 +45,7 @@ const PRODUCT_SEEDS = [
     name: '4K USB-C Hub Adapter 7-in-1',
     description:
       'Compact aluminum hub with 4K HDMI output, 100W Power Delivery pass-through, SD/microSD readers, and three USB 3.0 ports.',
-    price: 4999,
+    price: 249900,
     categorySlug: 'electronics',
     sku: 'EL-HUB-003',
     stock: 42,
@@ -55,7 +55,7 @@ const PRODUCT_SEEDS = [
     name: 'Portable Bluetooth Speaker',
     description:
       'IP67 waterproof portable speaker with 360-degree stereo sound, deep bass radiator, and 18 hours of continuous playback.',
-    price: 7999,
+    price: 399900,
     categorySlug: 'electronics',
     sku: 'EL-SPK-004',
     stock: 3, // low stock for admin dashboard
@@ -65,7 +65,7 @@ const PRODUCT_SEEDS = [
     name: 'Ergonomic Wireless Mouse',
     description:
       'Sculpted wireless mouse with precision 4000 DPI sensor, silent switches, magnetic scroll wheel, and multi-device pairing.',
-    price: 5999,
+    price: 299900,
     categorySlug: 'electronics',
     sku: 'EL-MOU-005',
     stock: 31,
@@ -75,7 +75,7 @@ const PRODUCT_SEEDS = [
     name: 'Smart Fitness Watch',
     description:
       'AMOLED fitness smartwatch with heart-rate tracking, SpO2 monitoring, built-in GPS, and 10-day battery endurance.',
-    price: 14900,
+    price: 749900,
     categorySlug: 'electronics',
     sku: 'EL-WTC-006',
     stock: 19,
@@ -85,7 +85,7 @@ const PRODUCT_SEEDS = [
     name: '1080p Studio Webcam',
     description:
       'Full HD autofocus webcam with dual noise-reducing microphones, built-in privacy shutter, and low-light correction.',
-    price: 6900,
+    price: 349900,
     categorySlug: 'electronics',
     sku: 'EL-CAM-007',
     stock: 2, // low stock
@@ -95,7 +95,7 @@ const PRODUCT_SEEDS = [
     name: 'Fast GaN 65W Wall Charger',
     description:
       'Ultra-compact gallium nitride charger with dual USB-C and one USB-A port to power laptops, tablets, and phones.',
-    price: 3999,
+    price: 199900,
     categorySlug: 'electronics',
     sku: 'EL-CHG-008',
     stock: 50,
@@ -105,7 +105,7 @@ const PRODUCT_SEEDS = [
     name: 'True Wireless Earbuds Pro',
     description:
       'Pocket-sized wireless earbuds with transparency mode, wireless charging case, IPX4 sweat resistance, and crisp calls.',
-    price: 9999,
+    price: 499900,
     categorySlug: 'electronics',
     sku: 'EL-EBD-009',
     stock: 27,
@@ -115,7 +115,7 @@ const PRODUCT_SEEDS = [
     name: 'Aluminum Laptop Stand',
     description:
       'Foldable anodized aluminum riser that elevates laptops to eye level, improves airflow, and supports devices up to 17 inches.',
-    price: 4499,
+    price: 179900,
     categorySlug: 'electronics',
     sku: 'EL-STD-010',
     stock: 36,
@@ -125,7 +125,7 @@ const PRODUCT_SEEDS = [
     name: '20000mAh Power Bank',
     description:
       'Airline-safe high-capacity battery pack with 45W USB-C PD output, digital charge percentage display, and braided cable.',
-    price: 5499,
+    price: 269900,
     categorySlug: 'electronics',
     sku: 'EL-PWB-011',
     stock: 0, // out of stock test item
@@ -137,7 +137,7 @@ const PRODUCT_SEEDS = [
     name: 'Organic Cotton Heavyweight Tee',
     description:
       'Relaxed-fit 240gsm combed organic cotton crewneck tee pre-shrunk for a clean silhouette wash after wash.',
-    price: 2999,
+    price: 79900,
     categorySlug: 'apparel',
     sku: 'AP-TEE-001',
     stock: 60,
@@ -147,7 +147,7 @@ const PRODUCT_SEEDS = [
     name: 'Minimalist Zip Hoodie',
     description:
       'Midweight brushed-fleece hoodie featuring double-lined hood, matte metal zipper, and reinforced kangaroo pockets.',
-    price: 6800,
+    price: 229900,
     categorySlug: 'apparel',
     sku: 'AP-HOD-002',
     stock: 22,
@@ -157,7 +157,7 @@ const PRODUCT_SEEDS = [
     name: 'Classic Everyday Denim Jacket',
     description:
       'Structured selvedge-inspired denim jacket with copper buttons, chest flap pockets, and soft broken-in wash.',
-    price: 9500,
+    price: 349900,
     categorySlug: 'apparel',
     sku: 'AP-DNM-003',
     stock: 14,
@@ -167,7 +167,7 @@ const PRODUCT_SEEDS = [
     name: 'Slim Fit Chino Trousers',
     description:
       'Stretch cotton twill chinos tailored for all-day comfort from desk to evening with hidden zip security pocket.',
-    price: 5900,
+    price: 199900,
     categorySlug: 'apparel',
     sku: 'AP-CHN-004',
     stock: 30,
@@ -177,7 +177,7 @@ const PRODUCT_SEEDS = [
     name: 'Canvas Low-Top Sneakers',
     description:
       'Everyday vulcanized rubber sneakers with breathable organic canvas upper and cushioned cork footbed.',
-    price: 7499,
+    price: 299900,
     categorySlug: 'apparel',
     sku: 'AP-SNK-005',
     stock: 18,
@@ -187,7 +187,7 @@ const PRODUCT_SEEDS = [
     name: 'Merino Wool Crewneck Sweater',
     description:
       'Fine-gauge breathable merino sweater that regulates temperature naturally without itch or bulk.',
-    price: 8900,
+    price: 399900,
     categorySlug: 'apparel',
     sku: 'AP-SWT-006',
     stock: 4, // low stock
@@ -197,7 +197,7 @@ const PRODUCT_SEEDS = [
     name: 'Water-Resistant Commuter Backpack',
     description:
       '22L minimalist backpack with padded 16-inch laptop sleeve, hidden passport pocket, and luggage pass-through strap.',
-    price: 8499,
+    price: 329900,
     categorySlug: 'apparel',
     sku: 'AP-BAG-007',
     stock: 16,
@@ -207,7 +207,7 @@ const PRODUCT_SEEDS = [
     name: 'Full-Grain Leather Card Wallet',
     description:
       'Slim vegetable-tanned leather wallet holding up to 8 cards and folded bills with RFID lining.',
-    price: 3900,
+    price: 129900,
     categorySlug: 'apparel',
     sku: 'AP-WAL-008',
     stock: 45,
@@ -217,7 +217,7 @@ const PRODUCT_SEEDS = [
     name: 'Structured Baseball Cap',
     description:
       'Six-panel brushed cotton twill cap with curved brim, breathable eyelets, and antique brass clasp.',
-    price: 2499,
+    price: 69900,
     categorySlug: 'apparel',
     sku: 'AP-CAP-009',
     stock: 52,
@@ -227,7 +227,7 @@ const PRODUCT_SEEDS = [
     name: 'Polarized Acetate Sunglasses',
     description:
       'Hand-finished acetate frames with UV400 polarized lenses for glare reduction and clear everyday vision.',
-    price: 6499,
+    price: 249900,
     categorySlug: 'apparel',
     sku: 'AP-SUN-010',
     stock: 21,
@@ -237,7 +237,7 @@ const PRODUCT_SEEDS = [
     name: 'Lightweight Linen Button-Down',
     description:
       'Airy European flax linen shirt ideal for warm climates with mother-of-pearl buttons and relaxed collar.',
-    price: 6200,
+    price: 219900,
     categorySlug: 'apparel',
     sku: 'AP-SHRT-011',
     stock: 28,
@@ -249,7 +249,7 @@ const PRODUCT_SEEDS = [
     name: 'Matte Ceramic Pour-Over Coffee Set',
     description:
       'Wheel-thrown stoneware dripper and matching carafe for clean, balanced morning pour-over brewing.',
-    price: 5400,
+    price: 249900,
     categorySlug: 'home-living',
     sku: 'HL-COF-001',
     stock: 19,
@@ -259,7 +259,7 @@ const PRODUCT_SEEDS = [
     name: 'Modern Brass LED Desk Lamp',
     description:
       'Adjustable architect desk lamp with warm-to-cool stepless dimming, touch base control, and zero flicker.',
-    price: 7900,
+    price: 349900,
     categorySlug: 'home-living',
     sku: 'HL-LMP-002',
     stock: 13,
@@ -269,7 +269,7 @@ const PRODUCT_SEEDS = [
     name: 'Woven Waffle Throw Blanket',
     description:
       'Oversized 100% cotton waffle-weave throw that adds breathable warmth and texture to any sofa or bed.',
-    price: 4900,
+    price: 189900,
     categorySlug: 'home-living',
     sku: 'HL-THW-003',
     stock: 29,
@@ -279,7 +279,7 @@ const PRODUCT_SEEDS = [
     name: 'Insulated Stainless Travel Tumbler',
     description:
       'Double-wall vacuum-insulated 20oz tumbler keeps coffee hot for 6 hours and iced water cold for 24 hours.',
-    price: 2799,
+    price: 89900,
     categorySlug: 'home-living',
     sku: 'HL-TMB-004',
     stock: 64,
@@ -289,7 +289,7 @@ const PRODUCT_SEEDS = [
     name: 'Cedar & Bergamot Soy Candle',
     description:
       'Hand-poured natural soy wax candle with cotton wick offering 55 hours of clean, subtle woody fragrance.',
-    price: 2600,
+    price: 79900,
     categorySlug: 'home-living',
     sku: 'HL-CND-005',
     stock: 38,
@@ -299,7 +299,7 @@ const PRODUCT_SEEDS = [
     name: 'Minimalist Ceramic Plant Pot Set',
     description:
       'Set of three matte ceramic planters with drainage holes and bamboo saucers for indoor herbs and succulents.',
-    price: 3800,
+    price: 149900,
     categorySlug: 'home-living',
     sku: 'HL-PLT-006',
     stock: 25,
@@ -309,7 +309,7 @@ const PRODUCT_SEEDS = [
     name: 'Walnut Desk Organizer Tray',
     description:
       'Solid oiled walnut valet tray with recessed compartments for phone, pens, keys, and everyday desk gear.',
-    price: 4200,
+    price: 169900,
     categorySlug: 'home-living',
     sku: 'HL-DSK-007',
     stock: 3, // low stock
@@ -319,7 +319,7 @@ const PRODUCT_SEEDS = [
     name: 'French Press Glass Carafe 1L',
     description:
       'Borosilicate glass French press with dual-stage stainless steel filter mesh and ergonomic cool-touch handle.',
-    price: 3499,
+    price: 139900,
     categorySlug: 'home-living',
     sku: 'HL-FRP-008',
     stock: 33,
@@ -329,7 +329,7 @@ const PRODUCT_SEEDS = [
     name: 'Stoneware Dinner Mug Set (4-Pack)',
     description:
       'Dishwasher- and microwave-safe 12oz speckled stoneware mugs crafted for daily tea and coffee rituals.',
-    price: 4600,
+    price: 179900,
     categorySlug: 'home-living',
     sku: 'HL-MUG-009',
     stock: 22,
@@ -339,7 +339,7 @@ const PRODUCT_SEEDS = [
     name: 'Aromatherapy Ultrasonic Diffuser',
     description:
       'Whisper-quiet ceramic essential oil diffuser with auto shut-off, ambient warm light, and 4-hour timer.',
-    price: 4199,
+    price: 159900,
     categorySlug: 'home-living',
     sku: 'HL-DIF-010',
     stock: 17,
@@ -349,7 +349,7 @@ const PRODUCT_SEEDS = [
     name: 'Bamboo Serving & Cutting Board',
     description:
       'Reversible sustainably harvested bamboo board with deep juice groove, built-in grip handles, and food-safe finish.',
-    price: 3299,
+    price: 119900,
     categorySlug: 'home-living',
     sku: 'HL-BRD-011',
     stock: 41,

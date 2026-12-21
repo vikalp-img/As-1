@@ -108,10 +108,10 @@ export default function AdminDashboardPage() {
               <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#78716c' }} />
               <YAxis
                 tick={{ fontSize: 12, fill: '#78716c' }}
-                tickFormatter={(val) => `$${val}`}
+                tickFormatter={(val) => `₹${val}`}
               />
               <Tooltip
-                formatter={(val) => [`$${Number(val).toFixed(2)}`, 'Revenue']}
+                formatter={(val) => [`₹${Number(val).toFixed(2)}`, 'Revenue']}
                 contentStyle={{ borderRadius: '8px', border: '1px solid #e7e5e4' }}
               />
               <Area

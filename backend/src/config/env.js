@@ -33,7 +33,7 @@ const envSchema = z.object({
   MAX_FILE_SIZE_MB: z.coerce.number().positive().default(5),
   STRIPE_SECRET_KEY: z.string().trim().min(1, 'STRIPE_SECRET_KEY is required'),
   STRIPE_WEBHOOK_SECRET: z.string().trim().min(1, 'STRIPE_WEBHOOK_SECRET is required'),
-  STRIPE_CURRENCY: z.string().trim().toLowerCase().default('usd'),
+  STRIPE_CURRENCY: z.string().trim().toLowerCase().default('inr'),
   CLOUDINARY_CLOUD_NAME: z.string().trim().min(1, 'CLOUDINARY_CLOUD_NAME is required'),
   CLOUDINARY_API_KEY: z.string().trim().min(1, 'CLOUDINARY_API_KEY is required'),
   CLOUDINARY_API_SECRET: z.string().trim().min(1, 'CLOUDINARY_API_SECRET is required'),

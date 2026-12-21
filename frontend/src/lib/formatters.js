@@ -1,6 +1,8 @@
-const currencyFormatter = new Intl.NumberFormat('en-US', {
+const currencyFormatter = new Intl.NumberFormat('en-IN', {
   style: 'currency',
-  currency: 'USD'
+  currency: 'INR',
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2
 });
 
 const dateFormatter = new Intl.DateTimeFormat('en-US', {
@@ -18,11 +20,11 @@ const dateTimeFormatter = new Intl.DateTimeFormat('en-US', {
 });
 
 /**
- * Formats integer cents (backend canonical representation) as USD.
+ * Formats integer paise (backend canonical representation) as Indian Rupees (INR).
  */
-export const formatCurrency = (cents = 0) => {
-  const safeCents = Number.isFinite(Number(cents)) ? Number(cents) : 0;
-  return currencyFormatter.format(safeCents / 100);
+export const formatCurrency = (paise = 0) => {
+  const safePaise = Number.isFinite(Number(paise)) ? Number(paise) : 0;
+  return currencyFormatter.format(safePaise / 100);
 };
 
 export const formatDate = (value) => {
