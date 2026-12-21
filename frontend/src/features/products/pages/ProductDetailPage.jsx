@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Minus, Plus, ShoppingCart } from 'lucide-react';
 import { Badge, Button, ErrorState, Skeleton } from '@/components/ui';
 import { useCart } from '@/features/cart/hooks/useCart';
+import { ProductReviews } from '@/features/reviews/components/ProductReviews';
 import { formatCurrency, getErrorMessage } from '@/lib/formatters';
 import { ProductCard } from '../components/ProductCard';
 import { RatingStars } from '../components/RatingStars';
@@ -169,13 +170,12 @@ export default function ProductDetailPage() {
         </div>
       </div>
 
-      {/* Reviews section will be wired to live API in Phase 7 */}
-      <div className="rounded-2xl border border-stone-200 bg-white p-6">
-        <h2 className="text-xl font-bold text-stone-900">Customer reviews</h2>
-        <p className="mt-1 text-sm text-stone-500">
-          Verified reviews from customers with delivered orders will appear here.
-        </p>
-      </div>
+      <ProductReviews
+        productId={product._id}
+        productSlug={product.slug}
+        avgRating={product.avgRating}
+        reviewCount={product.reviewCount}
+      />
 
       {relatedProducts.length > 0 && (
         <div>
