@@ -6,6 +6,9 @@ import { Spinner } from '@/components/ui';
 import { ProtectedRoute } from './ProtectedRoute';
 import { RoleGuard } from './RoleGuard';
 
+const HomePage = lazy(() => import('@/features/products/pages/HomePage'));
+const ProductListPage = lazy(() => import('@/features/products/pages/ProductListPage'));
+const ProductDetailPage = lazy(() => import('@/features/products/pages/ProductDetailPage'));
 const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'));
 const RegisterPage = lazy(() => import('@/features/auth/pages/RegisterPage'));
 const ProfilePage = lazy(() => import('@/features/auth/pages/ProfilePage'));
@@ -27,7 +30,9 @@ export const router = createBrowserRouter([
     path: '/',
     element: <MainLayout />,
     children: [
-      { index: true, element: withSuspense(() => <div className="p-8 text-center text-stone-500">Storefront loading in Phase 3…</div>) },
+      { index: true, element: withSuspense(HomePage) },
+      { path: 'products', element: withSuspense(ProductListPage) },
+      { path: 'products/:slugOrId', element: withSuspense(ProductDetailPage) },
       { path: 'login', element: withSuspense(LoginPage) },
       { path: 'register', element: withSuspense(RegisterPage) },
       {
@@ -39,7 +44,11 @@ export const router = createBrowserRouter([
         children: [
           {
             path: 'admin',
-            element: withSuspense(() => <div className="p-8 text-center text-stone-500">Admin panel loading in Phase 8…</div>)
+            element: (
+              <div className="p-8 text-center text-stone-500">
+                Admin panel coming in Phase 8…
+              </div>
+            )
           }
         ]
       },
