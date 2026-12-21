@@ -4,13 +4,14 @@ import { Toaster } from 'react-hot-toast';
 import { store } from '@/app/store';
 import { queryClient } from '@/lib/queryClient';
 import { ErrorBoundary } from '@/components/ui';
+import { AuthBootstrap } from '@/features/auth/components/AuthBootstrap';
 
 export function AppProviders({ children }) {
   return (
     <Provider store={store}>
       <QueryClientProvider client={queryClient}>
         <ErrorBoundary>
-          {children}
+          <AuthBootstrap>{children}</AuthBootstrap>
           <Toaster
             position="top-right"
             toastOptions={{

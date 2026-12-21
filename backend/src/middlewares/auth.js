@@ -1,13 +1,12 @@
 import HTTP_STATUS from '../constants/httpStatus.js';
-import User from '../modules/user/user.model.js';
-import { ACCOUNT_STATUS } from '../constants/roles.js';
+import { User } from '../models/index.js';
 import ApiError from '../utils/ApiError.js';
 import asyncHandler from '../utils/asyncHandler.js';
 import { verifyAccessToken } from '../utils/tokens.js';
 
 export const protect = asyncHandler(async (req, _res, next) => {
   const authHeader = req.headers.authorization || '';
-  const token = authHeader.startsWith('Bearer ') ? authHeader.split(' ')[1] : null;
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
 
   if (!token) {
     throw new ApiError(HTTP_STATUS.UNAUTHORIZED, 'Access token is required');
@@ -25,12 +24,12 @@ export const protect = asyncHandler(async (req, _res, next) => {
     throw new ApiError(HTTP_STATUS.UNAUTHORIZED, 'User not found for this token');
   }
 
-  if (user.status !== ACCOUNT_STATUS.ACTIVE) {
-    throw new ApiError(HTTP_STATUS.FORBIDDEN, 'Your account is not active');
+  if (!user.isActive) {
+    throw new ApiError(HTTP_STATUS.FORBIDDEN, 'Your account has been deactivated');
   }
 
-  if (user.passwordChangedAt && decoded.iat * 1000 < user.passwordChangedAt.getTime()) {
-    throw new ApiError(HTTP_STATUS.UNAUTHORIZED, 'Please login again');
+  if (user.passwordChangedAt && decoded.iat * 1000 < user.passwordChangedAt.getTime() - 1000) {
+    throw new ApiError(HTTP_STATUS.UNAUTHORIZED, 'Password changed recently. Please login again');
   }
 
   req.user = user;
@@ -42,7 +41,9 @@ export const restrictTo =
   (...roles) =>
   (req, _res, next) => {
     if (!req.user || !roles.includes(req.user.role)) {
-      return next(new ApiError(HTTP_STATUS.FORBIDDEN, 'You are not allowed to access this'));
+      return next(
+        new ApiError(HTTP_STATUS.FORBIDDEN, 'You do not have permission to perform this action')
+      );
     }
 
     next();
