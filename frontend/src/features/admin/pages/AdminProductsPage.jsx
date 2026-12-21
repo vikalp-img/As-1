@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { Pencil, Plus, Trash2, Upload, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Badge, Button, EmptyState, ErrorState, Input, Skeleton } from '@/components/ui';
+import { RatingStars } from '@/features/products/components/RatingStars';
 import { productKeys, useCategories } from '@/features/products/hooks/useProducts';
 import { formatCurrency, getErrorMessage } from '@/lib/formatters';
 import { adminApi } from '../api/adminApi';
@@ -332,6 +333,7 @@ export default function AdminProductsPage() {
                   <th className="px-4 py-3">Product</th>
                   <th className="px-4 py-3">SKU</th>
                   <th className="px-4 py-3">Price</th>
+                  <th className="px-4 py-3">Rating</th>
                   <th className="px-4 py-3">Inline Stock</th>
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
@@ -363,6 +365,9 @@ export default function AdminProductsPage() {
                       <td className="px-4 py-3 font-mono text-xs text-stone-600">{product.sku}</td>
                       <td className="px-4 py-3 font-semibold text-stone-900">
                         {formatCurrency(product.price)}
+                      </td>
+                      <td className="px-4 py-3">
+                        <RatingStars rating={product.avgRating} count={product.reviewCount} />
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">

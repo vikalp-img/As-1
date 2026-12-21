@@ -58,6 +58,10 @@ export const listProductReviews = async (productId, query = {}) => {
   };
 };
 
+export const listUserReviews = async (userId) => {
+  return Review.find({ user: userId }).sort({ updatedAt: -1 }).lean();
+};
+
 export const createReview = async ({ userId, productId, rating, comment }) => {
   const product = await Product.findOne({ _id: productId, isDeleted: false }).select('_id').lean();
   if (!product) {
