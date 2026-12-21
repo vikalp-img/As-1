@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Minus, Plus, ShoppingCart } from 'lucide-react';
 import { Badge, Button, ErrorState, Skeleton } from '@/components/ui';
@@ -17,6 +17,11 @@ export default function ProductDetailPage() {
   const { addItem } = useCart();
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [quantity, setQuantity] = useState(1);
+
+  useEffect(() => {
+    setSelectedImageIdx(0);
+    setQuantity(1);
+  }, [slugOrId]);
 
   const detailQuery = useProductDetail(slugOrId);
 

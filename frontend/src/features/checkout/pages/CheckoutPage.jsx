@@ -74,6 +74,7 @@ export default function CheckoutPage() {
   const handleShippingSubmit = (values) => {
     setShippingData(values);
     setStep(2);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handlePlaceOrder = async () => {
