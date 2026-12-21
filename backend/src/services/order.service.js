@@ -1,5 +1,7 @@
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
+import { isTransactionNotSupportedError, supportsTransactions } from '../config/db.js';
+import logger from '../config/logger.js';
 import HTTP_STATUS from '../constants/httpStatus.js';
 import {
   ADMIN_ORDER_TRANSITIONS,
@@ -18,95 +20,133 @@ const generateOrderNumber = () => {
   return `GK-${datePart}-${randomPart}`;
 };
 
-/**
- * Places an order from the authenticated user's server cart inside a MongoDB transaction.
- * Uses conditional atomic stock decrements so concurrent buyers racing for the last unit
- * result in exactly one committed order and a 409 Conflict for all others.
- */
-export const createOrderFromCart = async ({ userId, shippingAddress }) => {
-  const session = await mongoose.startSession();
-  let createdOrder = null;
+const sessionOpts = (session) => (session ? { session } : {});
+
+const executeCreateOrder = async ({ userId, shippingAddress, session = null }) => {
+  const cartQuery = Cart.findOne({ user: userId });
+  const cart = session ? await cartQuery.session(session) : await cartQuery;
+  if (!cart || cart.items.length === 0) {
+    throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'Your cart is empty');
+  }
+
+  const orderItems = [];
+  const decremented = [];
+
+  // Sort by product ID to keep lock acquisition order deterministic and minimize conflicts
+  const sortedItems = [...cart.items].sort((a, b) =>
+    String(a.product).localeCompare(String(b.product))
+  );
 
   try {
-    await session.withTransaction(async () => {
-      const cart = await Cart.findOne({ user: userId }).session(session);
-      if (!cart || cart.items.length === 0) {
-        throw new ApiError(HTTP_STATUS.BAD_REQUEST, 'Your cart is empty');
-      }
-
-      const orderItems = [];
-
-      // Sort by product ID to keep lock acquisition order deterministic and minimize conflicts
-      const sortedItems = [...cart.items].sort((a, b) =>
-        String(a.product).localeCompare(String(b.product))
+    for (const cartItem of sortedItems) {
+      const updatedProduct = await Product.findOneAndUpdate(
+        {
+          _id: cartItem.product,
+          isDeleted: false,
+          stock: { $gte: cartItem.quantity }
+        },
+        { $inc: { stock: -cartItem.quantity } },
+        { new: true, ...sessionOpts(session) }
       );
 
-      for (const cartItem of sortedItems) {
-        const updatedProduct = await Product.findOneAndUpdate(
-          {
-            _id: cartItem.product,
-            isDeleted: false,
-            stock: { $gte: cartItem.quantity }
-          },
-          { $inc: { stock: -cartItem.quantity } },
-          { new: true, session }
-        );
+      if (!updatedProduct) {
+        const existsQuery = Product.findById(cartItem.product).select('name stock isDeleted');
+        const exists = session
+          ? await existsQuery.session(session).lean()
+          : await existsQuery.lean();
 
-        if (!updatedProduct) {
-          const exists = await Product.findById(cartItem.product)
-            .select('name stock isDeleted')
-            .session(session)
-            .lean();
-
-          if (!exists || exists.isDeleted) {
-            throw new ApiError(
-              HTTP_STATUS.CONFLICT,
-              `${exists?.name || 'A product in your cart'} is no longer available`
-            );
-          }
-
+        if (!exists || exists.isDeleted) {
           throw new ApiError(
             HTTP_STATUS.CONFLICT,
-            `Insufficient stock for ${exists.name}. Only ${exists.stock} left.`
+            `${exists?.name || 'A product in your cart'} is no longer available`
           );
         }
 
-        orderItems.push({
-          product: updatedProduct._id,
-          name: updatedProduct.name,
-          price: updatedProduct.price,
-          quantity: cartItem.quantity,
-          image: updatedProduct.images?.[0]?.url || ''
-        });
+        throw new ApiError(
+          HTTP_STATUS.CONFLICT,
+          `Insufficient stock for ${exists.name}. Only ${exists.stock} left.`
+        );
       }
 
-      const { subtotal, shipping, total } = calculateOrderTotals(orderItems);
+      decremented.push({ productId: updatedProduct._id, quantity: cartItem.quantity });
+      orderItems.push({
+        product: updatedProduct._id,
+        name: updatedProduct.name,
+        price: updatedProduct.price,
+        quantity: cartItem.quantity,
+        image: updatedProduct.images?.[0]?.url || ''
+      });
+    }
 
-      const [order] = await Order.create(
-        [
-          {
-            orderNumber: generateOrderNumber(),
-            user: userId,
-            items: orderItems,
-            shippingAddress,
-            subtotal,
-            shipping,
-            total,
-            status: ORDER_STATUS.PENDING
-          }
-        ],
-        { session }
-      );
+    const { subtotal, shipping, total } = calculateOrderTotals(orderItems);
 
-      cart.items = [];
-      await cart.save({ session });
+    const [order] = await Order.create(
+      [
+        {
+          orderNumber: generateOrderNumber(),
+          user: userId,
+          items: orderItems,
+          shippingAddress,
+          subtotal,
+          shipping,
+          total,
+          status: ORDER_STATUS.PENDING
+        }
+      ],
+      sessionOpts(session)
+    );
 
-      createdOrder = order;
-    });
-  } finally {
-    await session.endSession();
+    cart.items = [];
+    await cart.save(sessionOpts(session));
+
+    return order;
+  } catch (error) {
+    // Compensating rollback when running on standalone MongoDB without multi-doc transactions
+    if (!session && decremented.length > 0) {
+      for (const item of decremented) {
+        try {
+          await Product.updateOne({ _id: item.productId }, { $inc: { stock: item.quantity } });
+        } catch (rollbackErr) {
+          logger.error('Stock rollback failed during standalone order error', {
+            productId: String(item.productId),
+            message: rollbackErr.message
+          });
+        }
+      }
+    }
+    throw error;
+  }
+};
+
+/**
+ * Places an order from the authenticated user's server cart.
+ * - On replica sets / Atlas: runs inside a full MongoDB transaction.
+ * - On standalone localhost MongoDB: falls back to atomic conditional stock decrements
+ *   with compensating rollback so local dev works while keeping last-unit races safe.
+ */
+export const createOrderFromCart = async ({ userId, shippingAddress }) => {
+  const useTx = await supportsTransactions();
+
+  if (useTx) {
+    const session = await mongoose.startSession();
+    let createdOrder = null;
+
+    try {
+      await session.withTransaction(async () => {
+        createdOrder = await executeCreateOrder({ userId, shippingAddress, session });
+      });
+      return createdOrder.toJSON();
+    } catch (error) {
+      if (!isTransactionNotSupportedError(error)) {
+        throw error;
+      }
+      logger.warn('Falling back to atomic non-transaction order creation (standalone MongoDB)');
+    } finally {
+      await session.endSession();
+    }
   }
 
+  const createdOrder = await executeCreateOrder({ userId, shippingAddress, session: null });
   return createdOrder.toJSON();
 };
 
@@ -143,69 +183,95 @@ export const getOrderById = async ({ orderId, user }) => {
   return order;
 };
 
+const executeCancelOrder = async ({ orderId, actorUser, allowedStatuses, session = null }) => {
+  const existingQuery = Order.findById(orderId);
+  const existing = session ? await existingQuery.session(session) : await existingQuery;
+  if (!existing) {
+    throw new ApiError(HTTP_STATUS.NOT_FOUND, 'Order not found');
+  }
+
+  if (
+    actorUser &&
+    actorUser.role !== ROLES.ADMIN &&
+    String(existing.user) !== String(actorUser._id)
+  ) {
+    throw new ApiError(HTTP_STATUS.FORBIDDEN, 'You do not have access to this order');
+  }
+
+  const updated = await Order.findOneAndUpdate(
+    {
+      _id: orderId,
+      status: { $in: allowedStatuses }
+    },
+    {
+      $set: {
+        status: ORDER_STATUS.CANCELLED,
+        cancelledAt: new Date()
+      }
+    },
+    { new: true, ...sessionOpts(session) }
+  );
+
+  if (!updated) {
+    throw new ApiError(
+      HTTP_STATUS.CONFLICT,
+      `Order cannot be cancelled while status is "${existing.status}"`
+    );
+  }
+
+  for (const item of updated.items) {
+    await Product.updateOne(
+      { _id: item.product },
+      { $inc: { stock: item.quantity } },
+      sessionOpts(session)
+    );
+  }
+
+  return updated;
+};
+
 /**
- * Atomically transitions a cancellable order to `cancelled` and restores stock
- * for every item inside a MongoDB transaction. Reused by customer cancel,
- * admin cancel, and the pending-order expiry cron job.
+ * Atomically transitions a cancellable order to `cancelled` and restores stock.
+ * Uses a MongoDB transaction on replica sets, or atomic status flip + stock restore
+ * on standalone localhost MongoDB.
  */
 export const cancelOrderWithStockRestore = async ({
   orderId,
   actorUser = null,
   allowedStatuses = CANCELLABLE_ORDER_STATUSES
 }) => {
-  const session = await mongoose.startSession();
-  let cancelledOrder = null;
+  const useTx = await supportsTransactions();
 
-  try {
-    await session.withTransaction(async () => {
-      const existing = await Order.findById(orderId).session(session);
-      if (!existing) {
-        throw new ApiError(HTTP_STATUS.NOT_FOUND, 'Order not found');
+  if (useTx) {
+    const session = await mongoose.startSession();
+    let cancelledOrder = null;
+
+    try {
+      await session.withTransaction(async () => {
+        cancelledOrder = await executeCancelOrder({
+          orderId,
+          actorUser,
+          allowedStatuses,
+          session
+        });
+      });
+      return cancelledOrder.toJSON();
+    } catch (error) {
+      if (!isTransactionNotSupportedError(error)) {
+        throw error;
       }
-
-      if (
-        actorUser &&
-        actorUser.role !== ROLES.ADMIN &&
-        String(existing.user) !== String(actorUser._id)
-      ) {
-        throw new ApiError(HTTP_STATUS.FORBIDDEN, 'You do not have access to this order');
-      }
-
-      const updated = await Order.findOneAndUpdate(
-        {
-          _id: orderId,
-          status: { $in: allowedStatuses }
-        },
-        {
-          $set: {
-            status: ORDER_STATUS.CANCELLED,
-            cancelledAt: new Date()
-          }
-        },
-        { new: true, session }
-      );
-
-      if (!updated) {
-        throw new ApiError(
-          HTTP_STATUS.CONFLICT,
-          `Order cannot be cancelled while status is "${existing.status}"`
-        );
-      }
-
-      for (const item of updated.items) {
-        await Product.updateOne(
-          { _id: item.product },
-          { $inc: { stock: item.quantity } },
-          { session }
-        );
-      }
-
-      cancelledOrder = updated;
-    });
-  } finally {
-    await session.endSession();
+      logger.warn('Falling back to atomic non-transaction cancel restore (standalone MongoDB)');
+    } finally {
+      await session.endSession();
+    }
   }
 
+  const cancelledOrder = await executeCancelOrder({
+    orderId,
+    actorUser,
+    allowedStatuses,
+    session: null
+  });
   return cancelledOrder.toJSON();
 };
 
