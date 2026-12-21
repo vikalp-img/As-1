@@ -1,23 +1,19 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, ShieldCheck, Sparkles, Truck } from 'lucide-react';
-import { useDispatch } from 'react-redux';
-import toast from 'react-hot-toast';
 import { Button, ErrorState, Skeleton } from '@/components/ui';
-import { addGuestItem, setCartDrawerOpen } from '@/features/cart/cartSlice';
+import { useCart } from '@/features/cart/hooks/useCart';
 import { getErrorMessage } from '@/lib/formatters';
 import { ProductCard } from '../components/ProductCard';
 import { ProductCardSkeleton } from '../components/ProductCardSkeleton';
 import { useCategories, useProducts } from '../hooks/useProducts';
 
 export default function HomePage() {
-  const dispatch = useDispatch();
+  const { addItem } = useCart();
   const categoriesQuery = useCategories();
   const featuredQuery = useProducts({ limit: 8, sort: 'rating', page: 1 });
 
   const handleQuickAdd = (product) => {
-    dispatch(addGuestItem({ productId: product._id, quantity: 1, product }));
-    dispatch(setCartDrawerOpen(true));
-    toast.success(`Added ${product.name} to cart`);
+    addItem({ product, quantity: 1 });
   };
 
   return (

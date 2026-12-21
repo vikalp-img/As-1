@@ -9,6 +9,7 @@ import { RoleGuard } from './RoleGuard';
 const HomePage = lazy(() => import('@/features/products/pages/HomePage'));
 const ProductListPage = lazy(() => import('@/features/products/pages/ProductListPage'));
 const ProductDetailPage = lazy(() => import('@/features/products/pages/ProductDetailPage'));
+const CartPage = lazy(() => import('@/features/cart/pages/CartPage'));
 const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'));
 const RegisterPage = lazy(() => import('@/features/auth/pages/RegisterPage'));
 const ProfilePage = lazy(() => import('@/features/auth/pages/ProfilePage'));
@@ -33,6 +34,7 @@ export const router = createBrowserRouter([
       { index: true, element: withSuspense(HomePage) },
       { path: 'products', element: withSuspense(ProductListPage) },
       { path: 'products/:slugOrId', element: withSuspense(ProductDetailPage) },
+      { path: 'cart', element: withSuspense(CartPage) },
       { path: 'login', element: withSuspense(LoginPage) },
       { path: 'register', element: withSuspense(RegisterPage) },
       {

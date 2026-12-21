@@ -1,10 +1,8 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Minus, Plus, ShoppingCart } from 'lucide-react';
-import { useDispatch } from 'react-redux';
-import toast from 'react-hot-toast';
 import { Badge, Button, ErrorState, Skeleton } from '@/components/ui';
-import { addGuestItem, setCartDrawerOpen } from '@/features/cart/cartSlice';
+import { useCart } from '@/features/cart/hooks/useCart';
 import { formatCurrency, getErrorMessage } from '@/lib/formatters';
 import { ProductCard } from '../components/ProductCard';
 import { RatingStars } from '../components/RatingStars';
@@ -15,7 +13,7 @@ const FALLBACK_IMAGE =
 
 export default function ProductDetailPage() {
   const { slugOrId } = useParams();
-  const dispatch = useDispatch();
+  const { addItem } = useCart();
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [quantity, setQuantity] = useState(1);
 
@@ -59,9 +57,7 @@ export default function ProductDetailPage() {
   const maxQty = Math.max(1, product.stock);
 
   const handleAddToCart = () => {
-    dispatch(addGuestItem({ productId: product._id, quantity, product }));
-    dispatch(setCartDrawerOpen(true));
-    toast.success(`Added ${quantity} × ${product.name}`);
+    addItem({ product, quantity });
   };
 
   return (
@@ -189,11 +185,7 @@ export default function ProductDetailPage() {
               <ProductCard
                 key={item._id}
                 product={item}
-                onAddToCart={(p) => {
-                  dispatch(addGuestItem({ productId: p._id, quantity: 1, product: p }));
-                  dispatch(setCartDrawerOpen(true));
-                  toast.success(`Added ${p.name} to cart`);
-                }}
+                onAddToCart={(p) => addItem({ product: p, quantity: 1 })}
               />
             ))}
           </div>

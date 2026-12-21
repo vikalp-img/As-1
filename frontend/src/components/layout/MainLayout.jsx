@@ -3,7 +3,9 @@ import { useDispatch, useSelector } from 'react-redux';
 import { ShoppingBag, Store, User, ShieldCheck, Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import { selectCurrentUser, selectIsAdmin } from '@/features/auth/authSlice';
-import { selectGuestCartCount, setCartDrawerOpen } from '@/features/cart/cartSlice';
+import { setCartDrawerOpen } from '@/features/cart/cartSlice';
+import { CartDrawer } from '@/features/cart/components/CartDrawer';
+import { useCart } from '@/features/cart/hooks/useCart';
 import { cn } from '@/lib/cn';
 
 const navLinkClass = ({ isActive }) =>
@@ -16,7 +18,8 @@ export function MainLayout() {
   const dispatch = useDispatch();
   const user = useSelector(selectCurrentUser);
   const isAdmin = useSelector(selectIsAdmin);
-  const guestCartCount = useSelector(selectGuestCartCount);
+  const { cart } = useCart();
+  const cartCount = cart.itemCount || 0;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
@@ -57,13 +60,13 @@ export function MainLayout() {
             <button
               type="button"
               onClick={() => dispatch(setCartDrawerOpen(true))}
-              aria-label={`Open shopping cart${guestCartCount > 0 ? `, ${guestCartCount} items` : ''}`}
+              aria-label={`Open shopping cart${cartCount > 0 ? `, ${cartCount} items` : ''}`}
               className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg text-stone-700 hover:bg-stone-100 cursor-pointer"
             >
               <ShoppingBag className="h-5 w-5" aria-hidden="true" />
-              {guestCartCount > 0 && (
+              {cartCount > 0 && (
                 <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1 text-[11px] font-semibold text-white">
-                  {guestCartCount}
+                  {cartCount}
                 </span>
               )}
             </button>
@@ -164,6 +167,8 @@ export function MainLayout() {
       <main className="flex-1">
         <Outlet />
       </main>
+
+      <CartDrawer />
 
       <footer className="border-t border-stone-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-6 text-xs text-stone-500 sm:flex-row sm:px-6 lg:px-8">

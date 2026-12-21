@@ -2,9 +2,13 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { Button, Input } from '@/components/ui';
+import { cartApi } from '@/features/cart/api/cartApi';
+import { clearGuestCart, selectGuestCartItems } from '@/features/cart/cartSlice';
+import { CART_QUERY_KEY } from '@/features/cart/hooks/useCart';
 import { getErrorMessage } from '@/lib/formatters';
 import { authApi } from '../api/authApi';
 import { setCredentials } from '../authSlice';
@@ -12,6 +16,8 @@ import { loginFormSchema } from '../schemas';
 
 export default function LoginPage() {
   const dispatch = useDispatch();
+  const queryClient = useQueryClient();
+  const guestItems = useSelector(selectGuestCartItems);
   const navigate = useNavigate();
   const location = useLocation();
   const [serverError, setServerError] = useState('');
@@ -32,6 +38,19 @@ export default function LoginPage() {
     try {
       const session = await authApi.login(values);
       dispatch(setCredentials({ accessToken: session.accessToken, user: session.user }));
+
+      if (guestItems.length > 0) {
+        try {
+          const merged = await cartApi.mergeGuestCart(
+            guestItems.map(({ productId, quantity }) => ({ productId, quantity }))
+          );
+          queryClient.setQueryData(CART_QUERY_KEY, merged);
+          dispatch(clearGuestCart());
+        } catch {
+          // Non-blocking: user can still sign in cleanly
+        }
+      }
+
       toast.success(`Welcome back, ${session.user.name}!`);
       navigate(session.user.role === 'admin' && redirectTo === '/' ? '/admin' : redirectTo, {
         replace: true

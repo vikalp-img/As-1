@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
-import { useDispatch } from 'react-redux';
-import toast from 'react-hot-toast';
 import { Button, EmptyState, ErrorState } from '@/components/ui';
-import { addGuestItem, setCartDrawerOpen } from '@/features/cart/cartSlice';
+import { useCart } from '@/features/cart/hooks/useCart';
 import { getErrorMessage } from '@/lib/formatters';
 import { ProductCard } from '../components/ProductCard';
 import { ProductCardSkeleton } from '../components/ProductCardSkeleton';
@@ -12,7 +10,7 @@ import { useCategories, useProducts } from '../hooks/useProducts';
 
 export default function ProductListPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const dispatch = useDispatch();
+  const { addItem } = useCart();
 
   const urlSearch = searchParams.get('search') || '';
   const category = searchParams.get('category') || '';
@@ -87,9 +85,7 @@ export default function ProductListPage() {
   };
 
   const handleAddToCart = (product) => {
-    dispatch(addGuestItem({ productId: product._id, quantity: 1, product }));
-    dispatch(setCartDrawerOpen(true));
-    toast.success(`Added ${product.name} to cart`);
+    addItem({ product, quantity: 1 });
   };
 
   const hasActiveFilters = Boolean(urlSearch || category || minPrice || maxPrice || minRating || inStock);
