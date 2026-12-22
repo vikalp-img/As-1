@@ -13,4 +13,11 @@ router.post(
   paymentController.createPaymentIntent
 );
 
+router.post(
+  '/verify',
+  protect,
+  validate(createPaymentIntentSchema),
+  paymentController.verifyPayment
+);
+
 export default router;

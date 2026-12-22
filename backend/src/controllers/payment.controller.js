@@ -25,3 +25,16 @@ export const handleWebhook = asyncHandler(async (req, res) => {
 
   return res.status(HTTP_STATUS.OK).json({ received: true, ...outcome });
 });
+
+export const verifyPayment = asyncHandler(async (req, res) => {
+  const result = await paymentService.verifyOrderPayment({
+    orderId: req.body.orderId,
+    userId: req.user._id
+  });
+
+  return sendSuccess(res, {
+    statusCode: HTTP_STATUS.OK,
+    message: result.verified ? 'Payment verified' : 'Payment is still pending',
+    data: result
+  });
+});
