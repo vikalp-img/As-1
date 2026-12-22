@@ -153,7 +153,7 @@ npm --prefix frontend run build
 
 ## Key Design Decisions
 
-1. **JavaScript (ESM) over TypeScript (aligned with existing repo)**: Both provided starter repos used modern ESM JavaScript (`"type": "module"`). Per the brief's convention-alignment rule, we kept clean JavaScript + Zod runtime validation and selected **Deployment configs**, **Automated tests**, and **Docker + GitHub Actions CI** as the 3 bonus tasks.
+1. **JavaScript (ESM) over TypeScript (aligned with existing repo)**: Both provided starter repos used modern ESM JavaScript (`"type": "module"`). Per the brief's convention-alignment rule, we kept clean JavaScript + Zod runtime validation and selected **Live deployment (Vercel + MongoDB Atlas)**, **Automated tests**, and **Docker Compose (MongoDB replica set)** as the 3 bonus tasks.
 2. **Integer Paise Currency Everywhere (INR)**: Prices, subtotals, shipping fees (`₹99` flat, free ≥ `₹999`), and order totals are stored and computed exclusively as integer paise on the backend and formatted via `Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })` on the frontend.
 3. **Atomic Stock Consistency**: Order creation runs inside `session.withTransaction(...)` using conditional `findOneAndUpdate({ _id, isDeleted: false, stock: { $gte: qty } }, { $inc: { stock: -qty } })`. Simultaneous buyers racing for the last unit serialize cleanly: exactly one succeeds (`201`), all others get `409 Conflict`. Cancellation and the 30-minute expiry cron reuse the exact same atomic restore transaction.
 4. **Refresh Token Rotation + Reuse Detection**: Refresh tokens live solely in `httpOnly` cookies, include a unique `jti`, and only their SHA-256 hash is persisted. Reusing an already-rotated token immediately clears the stored hash and returns `401`. Access tokens stay strictly in Redux memory (never `localStorage`).
@@ -165,7 +165,7 @@ npm --prefix frontend run build
 ## Performance & Bundle Report
 
 Production Vite build output (`frontend/dist`):
-- Main app entry chunk (`index-*.js`): **~15.4 kB gzipped** (target `< 250 kB`)
+- Main app entry chunk (`index-*.js`): **16.66 kB gzipped** (target `< 250 kB`)
 - All routes lazy-loaded via `React.lazy` + `Suspense`
 - Heavy libraries isolated into separate chunks (`vendor-charts` loaded only on `/admin`, `vendor-stripe` loaded only on `/orders/:id/pay`)
 - Product images use `loading="lazy"`, `decoding="async"`, and explicit `width`/`height` attributes to eliminate layout shift (CLS)
@@ -177,7 +177,7 @@ Production Vite build output (`frontend/dist`):
 
 - **Known limitations:**
   - Single currency (`INR`) configured across catalog and Stripe.
-  - Seeded products use Unsplash demo URLs; Cloudinary upload requires user's real Cloudinary keys.
+  - Seeded products use Unsplash demo URLs; admin product image upload uses Cloudinary (configured via `CLOUDINARY_*` env vars).
   - Local `mongodb-memory-server` replica set is used for tests; production requires Atlas or a replica-set MongoDB deployment.
 - **With more time:**
   - Migrate API and client to strict TypeScript end-to-end.
