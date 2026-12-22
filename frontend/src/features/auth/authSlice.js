@@ -3,7 +3,8 @@ import { createSlice } from '@reduxjs/toolkit';
 const initialState = {
   accessToken: null,
   user: null,
-  isBootstrapped: false
+  isBootstrapped: false,
+  isLoggingOut: false
 };
 
 const authSlice = createSlice({
@@ -14,14 +15,21 @@ const authSlice = createSlice({
       state.accessToken = action.payload.accessToken ?? state.accessToken;
       state.user = action.payload.user ?? state.user;
       state.isBootstrapped = true;
+      state.isLoggingOut = false;
     },
     setUser(state, action) {
       state.user = action.payload;
+    },
+    startLogout(state) {
+      state.isLoggingOut = true;
     },
     clearCredentials(state) {
       state.accessToken = null;
       state.user = null;
       state.isBootstrapped = true;
+    },
+    finishLogout(state) {
+      state.isLoggingOut = false;
     },
     markBootstrapped(state) {
       state.isBootstrapped = true;
@@ -29,12 +37,20 @@ const authSlice = createSlice({
   }
 });
 
-export const { setCredentials, setUser, clearCredentials, markBootstrapped } = authSlice.actions;
+export const {
+  setCredentials,
+  setUser,
+  startLogout,
+  clearCredentials,
+  finishLogout,
+  markBootstrapped
+} = authSlice.actions;
 
 export const selectAccessToken = (state) => state.auth.accessToken;
 export const selectCurrentUser = (state) => state.auth.user;
 export const selectIsAuthenticated = (state) => Boolean(state.auth.user && state.auth.accessToken);
 export const selectIsAdmin = (state) => state.auth.user?.role === 'admin';
 export const selectIsAuthBootstrapped = (state) => state.auth.isBootstrapped;
+export const selectIsLoggingOut = (state) => state.auth.isLoggingOut;
 
 export default authSlice.reducer;

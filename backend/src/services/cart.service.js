@@ -3,13 +3,12 @@ import { Cart, Product } from '../models/index.js';
 import ApiError from '../utils/ApiError.js';
 import { calculateLineTotalCents, calculateOrderTotals } from '../utils/money.js';
 
-const getOrCreateCart = async (userId) => {
-  let cart = await Cart.findOne({ user: userId });
-  if (!cart) {
-    cart = await Cart.create({ user: userId, items: [] });
-  }
-  return cart;
-};
+const getOrCreateCart = async (userId) =>
+  Cart.findOneAndUpdate(
+    { user: userId },
+    { $setOnInsert: { user: userId, items: [] } },
+    { upsert: true, new: true }
+  );
 
 /**
  * Hydrates cart items from current database Product records and computes

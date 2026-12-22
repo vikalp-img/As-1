@@ -130,6 +130,8 @@ export default function ProductListPage() {
         <h3 className="text-sm font-semibold text-stone-900">Price range (₹)</h3>
         <div className="grid grid-cols-2 gap-2">
           <input
+            id="filter-min-price"
+            name="minPrice"
             type="number"
             min="0"
             step="1"
@@ -140,6 +142,8 @@ export default function ProductListPage() {
             className="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-sm"
           />
           <input
+            id="filter-max-price"
+            name="maxPrice"
             type="number"
             min="0"
             step="1"
@@ -158,6 +162,8 @@ export default function ProductListPage() {
       <div>
         <h3 className="text-sm font-semibold text-stone-900">Minimum rating</h3>
         <select
+          id="filter-min-rating"
+          name="minRating"
           value={minRating}
           onChange={(e) => updateParams({ minRating: e.target.value })}
           aria-label="Minimum rating"
@@ -172,6 +178,8 @@ export default function ProductListPage() {
 
       <label className="flex items-center gap-2.5 text-sm text-stone-700 cursor-pointer">
         <input
+          id="filter-in-stock"
+          name="inStock"
           type="checkbox"
           checked={inStock}
           onChange={(e) => updateParams({ inStock: e.target.checked })}
@@ -200,12 +208,14 @@ export default function ProductListPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="relative flex-1 sm:w-72 sm:flex-none">
+          <div className="relative w-full sm:w-72">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400"
               aria-hidden="true"
             />
             <input
+              id="catalog-search"
+              name="search"
               type="search"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
@@ -216,10 +226,12 @@ export default function ProductListPage() {
           </div>
 
           <select
+            id="catalog-sort"
+            name="sort"
             value={sort}
             onChange={(e) => updateParams({ sort: e.target.value })}
             aria-label="Sort products"
-            className="h-10 rounded-lg border border-stone-300 bg-white px-3 text-sm"
+            className="h-10 flex-1 rounded-lg border border-stone-300 bg-white px-3 text-sm sm:flex-none"
           >
             <option value="newest">Newest</option>
             <option value="price_asc">Price: Low to High</option>
