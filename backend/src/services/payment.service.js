@@ -158,3 +158,73 @@ export const handleVerifiedStripeEvent = async (event) => {
 
   return { duplicate: false, eventId: event.id };
 };
+
+/**
+ * Fallback verification directly against Stripe's API when the redirect completes
+ * before (or without) the asynchronous webhook delivering payment_intent.succeeded.
+ * Never trusts client payment status — always verifies amount, orderId metadata,
+ * and PaymentIntent status with Stripe's secret key.
+ */
+export const verifyOrderPayment = async ({ orderId, userId }) => {
+  const order = await Order.findById(orderId);
+  if (!order) {
+    throw new ApiError(HTTP_STATUS.NOT_FOUND, 'Order not found');
+  }
+
+  if (String(order.user) !== String(userId)) {
+    throw new ApiError(HTTP_STATUS.FORBIDDEN, 'You do not have access to this order');
+  }
+
+  if (order.status !== ORDER_STATUS.PENDING) {
+    return {
+      order,
+      verified: [ORDER_STATUS.PAID, ORDER_STATUS.SHIPPED, ORDER_STATUS.DELIVERED].includes(
+        order.status
+      )
+    };
+  }
+
+  if (!order.paymentIntentId) {
+    return { order, verified: false };
+  }
+
+  const stripe = getStripeClient();
+  const paymentIntent = await stripe.paymentIntents.retrieve(order.paymentIntentId);
+
+  const isValidOrderMatch =
+    !paymentIntent.metadata?.orderId || paymentIntent.metadata.orderId === String(order._id);
+  const isPaidAmount = (paymentIntent.amount_received || 0) >= order.total;
+
+  if (paymentIntent.status === 'succeeded' && isValidOrderMatch && isPaidAmount) {
+    const updatedOrder = await Order.findOneAndUpdate(
+      { _id: order._id, status: ORDER_STATUS.PENDING },
+      {
+        $set: {
+          status: ORDER_STATUS.PAID,
+          paidAt: new Date(),
+          paymentIntentId: paymentIntent.id
+        }
+      },
+      { new: true }
+    );
+
+    if (updatedOrder) {
+      logger.info('Order marked paid via server-side Stripe verification', {
+        orderId: String(updatedOrder._id),
+        orderNumber: updatedOrder.orderNumber,
+        paymentIntentId: paymentIntent.id
+      });
+      return { order: updatedOrder, verified: true };
+    }
+
+    const latestOrder = await Order.findById(order._id);
+    return {
+      order: latestOrder,
+      verified: [ORDER_STATUS.PAID, ORDER_STATUS.SHIPPED, ORDER_STATUS.DELIVERED].includes(
+        latestOrder?.status
+      )
+    };
+  }
+
+  return { order, verified: false, stripeStatus: paymentIntent.status };
+};

@@ -1,22 +1,36 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, Clock, CreditCard, XCircle } from 'lucide-react';
 import { Button, ErrorState, Skeleton } from '@/components/ui';
 import { OrderStatusBadge } from '@/features/orders/components/OrderStatusBadge';
 import { useOrderDetail } from '@/features/orders/hooks/useOrders';
 import { formatCurrency, getErrorMessage } from '@/lib/formatters';
+import { paymentsApi } from '../api/paymentsApi';
 
 export default function OrderResultPage() {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   const orderQuery = useOrderDetail(id);
   const redirectStatus = searchParams.get('redirect_status') || searchParams.get('status');
+  const verifiedOnceRef = useRef(false);
 
   const order = orderQuery.data;
 
-  // Poll briefly while Stripe webhook finalizes pending -> paid
+  // Verify directly with Stripe on server as a fallback when webhook is delayed/unconfigured,
+  // and poll briefly while Stripe webhook finalizes pending -> paid.
   useEffect(() => {
     if (!order || order.status !== 'pending' || redirectStatus !== 'succeeded') return;
+
+    if (!verifiedOnceRef.current) {
+      verifiedOnceRef.current = true;
+      paymentsApi
+        .verifyPayment(order._id)
+        .then(() => orderQuery.refetch())
+        .catch(() => {
+          // Non-fatal: webhook polling below continues
+        });
+    }
+
     const interval = setInterval(() => {
       orderQuery.refetch();
     }, 2500);
