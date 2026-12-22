@@ -66,7 +66,7 @@ export function MainLayout() {
               <button
                 type="button"
                 onClick={() => dispatch(setCartDrawerOpen(true))}
-                aria-label={`Open shopping cart${cartCount > 0 ? `, ${cartCount} items` : ''}`}
+                aria-label={`Open shopping cart${cartCount > 0 ? `, ${cartCount} item${cartCount === 1 ? '' : 's'}` : ''}`}
                 className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg text-stone-700 hover:bg-stone-100 cursor-pointer"
               >
                 <ShoppingBag className="h-5 w-5" aria-hidden="true" />

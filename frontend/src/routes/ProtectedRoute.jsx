@@ -1,11 +1,16 @@
 import { useSelector } from 'react-redux';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { Spinner } from '@/components/ui';
-import { selectIsAuthBootstrapped, selectIsAuthenticated } from '@/features/auth/authSlice';
+import {
+  selectIsAuthBootstrapped,
+  selectIsAuthenticated,
+  selectIsLoggingOut
+} from '@/features/auth/authSlice';
 
 export function ProtectedRoute() {
   const isBootstrapped = useSelector(selectIsAuthBootstrapped);
   const isAuthenticated = useSelector(selectIsAuthenticated);
+  const isLoggingOut = useSelector(selectIsLoggingOut);
   const location = useLocation();
 
   if (!isBootstrapped) {
@@ -17,7 +22,13 @@ export function ProtectedRoute() {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    return (
+      <Navigate
+        to={isLoggingOut ? '/' : '/login'}
+        state={isLoggingOut ? undefined : { from: location }}
+        replace
+      />
+    );
   }
 
   return <Outlet />;

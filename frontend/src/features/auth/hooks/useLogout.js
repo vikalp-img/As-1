@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { authApi } from '../api/authApi';
-import { clearCredentials } from '../authSlice';
+import { clearCredentials, finishLogout, startLogout } from '../authSlice';
 
 export function useLogout() {
   const dispatch = useDispatch();
@@ -29,10 +29,12 @@ export function useLogout() {
       setIsConfirmOpen(false);
     }
 
+    dispatch(startLogout());
     dispatch(clearCredentials());
     queryClient.clear();
-    toast.success('Signed out');
     navigate('/', { replace: true });
+    toast.success('Signed out');
+    setTimeout(() => dispatch(finishLogout()), 200);
   };
 
   return {

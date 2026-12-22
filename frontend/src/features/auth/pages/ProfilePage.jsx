@@ -190,18 +190,21 @@ export default function ProfilePage() {
           <Input
             label="Current password"
             type="password"
+            autoComplete="current-password"
             error={passwordForm.formState.errors.currentPassword?.message}
             {...passwordForm.register('currentPassword')}
           />
           <Input
             label="New password"
             type="password"
+            autoComplete="new-password"
             error={passwordForm.formState.errors.newPassword?.message}
             {...passwordForm.register('newPassword')}
           />
           <Input
             label="Confirm new password"
             type="password"
+            autoComplete="new-password"
             error={passwordForm.formState.errors.confirmPassword?.message}
             {...passwordForm.register('confirmPassword')}
           />

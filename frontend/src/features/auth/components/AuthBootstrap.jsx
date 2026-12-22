@@ -7,6 +7,10 @@ import { CART_QUERY_KEY } from '@/features/cart/hooks/useCart';
 import { authApi } from '../api/authApi';
 import { clearCredentials, setCredentials } from '../authSlice';
 
+/**
+ * Silently restores session from the httpOnly refresh cookie on app boot.
+ * Runs once per mount lifecycle without discarding the response under React 19 StrictMode.
+ */
 export function AuthBootstrap({ children }) {
   const dispatch = useDispatch();
   const queryClient = useQueryClient();
@@ -17,17 +21,17 @@ export function AuthBootstrap({ children }) {
     if (attemptedRef.current) return;
     attemptedRef.current = true;
 
-    let active = true;
+    const snapshotGuestItems = guestItems;
+
     authApi
       .refresh()
       .then(async (session) => {
-        if (!active) return;
         dispatch(setCredentials({ accessToken: session.accessToken, user: session.user }));
 
-        if (guestItems.length > 0) {
+        if (snapshotGuestItems.length > 0) {
           try {
             const merged = await cartApi.mergeGuestCart(
-              guestItems.map(({ productId, quantity }) => ({ productId, quantity }))
+              snapshotGuestItems.map(({ productId, quantity }) => ({ productId, quantity }))
             );
             queryClient.setQueryData(CART_QUERY_KEY, merged);
             dispatch(clearGuestCart());
@@ -37,13 +41,8 @@ export function AuthBootstrap({ children }) {
         }
       })
       .catch(() => {
-        if (!active) return;
         dispatch(clearCredentials());
       });
-
-    return () => {
-      active = false;
-    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch, queryClient]);
 

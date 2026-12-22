@@ -1,11 +1,16 @@
 import { useSelector } from 'react-redux';
 import { Navigate, Outlet } from 'react-router-dom';
 import { Spinner } from '@/components/ui';
-import { selectCurrentUser, selectIsAuthBootstrapped } from '@/features/auth/authSlice';
+import {
+  selectCurrentUser,
+  selectIsAuthBootstrapped,
+  selectIsLoggingOut
+} from '@/features/auth/authSlice';
 
 export function RoleGuard({ allowedRoles = [] }) {
   const isBootstrapped = useSelector(selectIsAuthBootstrapped);
   const user = useSelector(selectCurrentUser);
+  const isLoggingOut = useSelector(selectIsLoggingOut);
 
   if (!isBootstrapped) {
     return (
@@ -16,7 +21,7 @@ export function RoleGuard({ allowedRoles = [] }) {
   }
 
   if (!user) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to={isLoggingOut ? '/' : '/login'} replace />;
   }
 
   if (!allowedRoles.includes(user.role)) {
